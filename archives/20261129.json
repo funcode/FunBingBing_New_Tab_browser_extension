@@ -1,0 +1,46 @@
+{
+  "caption": "暮色中的挪威索马若伊大桥",
+  "title": "俯瞰挪威特罗姆瑟的索马若伊大桥",
+  "description": "索马若伊大桥在路灯照耀下横跨狭窄的挪威海海峡，是通往同名渔岛的唯一公路。远远望去，白沙滩和碧绿海水或许会让你以为身处热带。但索马若伊岛位于北极圈以北，桥下流淌的是冰冷的海水。",
+  "copyright": "© Roberto Moiola/Sysaworld/Getty Images",
+  "date": "2026 11月 29",
+  "clickUrl": "/search?q=%e7%b4%a2%e9%a9%ac%e8%8b%a5%e4%bc%8a%e5%b2%9b+%e6%8c%aa%e5%a8%81&form=hpcapt&filters=HpDate:\"20261128_1600\"",
+  "imageUrls": {
+    "landscape": {
+      "highDef": "/th?id=OHR.SommaroyBridge_ZH-CN0060105443_1920x1080.jpg",
+      "ultraHighDef": "/th?id=OHR.SommaroyBridge_ZH-CN0060105443_UHD.jpg",
+      "wallpaper": "/th?id=OHR.SommaroyBridge_ZH-CN0060105443_1920x1200.jpg"
+    },
+    "portrait": {
+      "highDef": "/th?id=OHR.SommaroyBridge_ZH-CN0060105443_768x1366.jpg",
+      "ultraHighDef": "/th?id=OHR.SommaroyBridge_ZH-CN0060105443_1080x1920.jpg",
+      "wallpaper": "/th?id=OHR.SommaroyBridge_ZH-CN0060105443_1080x1920_logo.jpg"
+    }
+  },
+  "descriptionPara2": "这里的自然景象对比鲜明：5月至7月，午夜太阳带来连续69天的日照；11月至次年1月，极夜又让岛屿陷入黑暗。无论何时到访，大自然都会献上精彩演出：冬季追逐北极光，夏季探索峡湾、北极风光和野生动物。这座单车道桥梁连接着偏远的索马若伊岛和邻近面积大得多的山地岛屿克瓦尔岛，后者位于挪威北部海岸外。",
+  "descriptionPara3": "",
+  "isoDate": "20261129",
+  "headline": "掠过海面",
+  "quickFact": "极光的淡绿色光芒来自受激的氧原子；氧原子发出的红光通常出现在大气层更高处。",
+  "triviaId": "HPQuiz_20261129_SommaroyBridge",
+  "triviaData": {
+    "question": "Sommaroy大桥连接Sommaroy与哪座岛屿？",
+    "options": [
+      {
+        "text": "森雅",
+        "url": "/search?q=%E5%85%8B%E7%93%A6%E6%B4%9B%E4%BA%9A&filters=mgzv3configlist%3A%22BingQA_Quiz_layout%22+IsConversation%3A%22True%22+btrequestsource%3A%22homepage%22+WQOskey%3A%22HPQuiz_20261129_SommaroyBridge%22+WQId%3A%221%22+WQQI%3A%220%22+WQCI%3A%220%22+UserChoices%3A%220%22+ShowTimesTaskPaneTrigger%3A%22false%22+WQSCORE%3A%220%22&FORM=HPQUIZ",
+        "bullet": "A"
+      },
+      {
+        "text": "克瓦洛亚",
+        "url": "/search?q=%E5%85%8B%E7%93%A6%E6%B4%9B%E4%BA%9A&filters=mgzv3configlist%3A%22BingQA_Quiz_layout%22+IsConversation%3A%22True%22+btrequestsource%3A%22homepage%22+WQOskey%3A%22HPQuiz_20261129_SommaroyBridge%22+WQId%3A%221%22+WQQI%3A%220%22+WQCI%3A%221%22+UserChoices%3A%221%22+ShowTimesTaskPaneTrigger%3A%22false%22+WQSCORE%3A%221%22&FORM=HPQUIZ",
+        "bullet": "B"
+      },
+      {
+        "text": "欣诺亚",
+        "url": "/search?q=%E5%85%8B%E7%93%A6%E6%B4%9B%E4%BA%9A&filters=mgzv3configlist%3A%22BingQA_Quiz_layout%22+IsConversation%3A%22True%22+btrequestsource%3A%22homepage%22+WQOskey%3A%22HPQuiz_20261129_SommaroyBridge%22+WQId%3A%221%22+WQQI%3A%220%22+WQCI%3A%222%22+UserChoices%3A%222%22+ShowTimesTaskPaneTrigger%3A%22false%22+WQSCORE%3A%220%22&FORM=HPQUIZ",
+        "bullet": "C"
+      }
+    ]
+  }
+}
