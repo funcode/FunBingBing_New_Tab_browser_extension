@@ -1,0 +1,46 @@
+{
+  "caption": "圣安德鲁日",
+  "title": "奎雷英，特罗特尼什半岛，斯凯岛，苏格兰",
+  "description": "圣安德鲁日快乐！值此苏格兰节日，我们来欣赏斯凯岛上一片宛如异世的景观，它由古老的山体滑坡塑造。数百万年前，厚重的熔岩层覆盖在较软的黏土和岩石之上，随后逐渐向海边滑移，在斯凯岛最北端的特罗特尼什半岛留下陡坡、隐秘的高地和嶙峋的岩石。",
+  "copyright": "© Matt Anderson Photography/Getty Images",
+  "date": "2026 11月 30",
+  "clickUrl": "/search?q=%e8%8b%8f%e6%a0%bc%e5%85%b0%e6%96%af%e5%87%af%e5%b2%9b%e7%89%b9%e7%bd%97%e7%89%b9%e5%b0%bc%e4%bb%80%e5%8d%8a%e5%b2%9b&form=hpcapt&filters=HpDate:\"20261129_1600\"",
+  "imageUrls": {
+    "landscape": {
+      "highDef": "/th?id=OHR.QuiraingSkye_ZH-CN0793055710_1920x1080.jpg",
+      "ultraHighDef": "/th?id=OHR.QuiraingSkye_ZH-CN0793055710_UHD.jpg",
+      "wallpaper": "/th?id=OHR.QuiraingSkye_ZH-CN0793055710_1920x1200.jpg"
+    },
+    "portrait": {
+      "highDef": "/th?id=OHR.QuiraingSkye_ZH-CN0793055710_768x1366.jpg",
+      "ultraHighDef": "/th?id=OHR.QuiraingSkye_ZH-CN0793055710_1080x1920.jpg",
+      "wallpaper": "/th?id=OHR.QuiraingSkye_ZH-CN0793055710_1080x1920_logo.jpg"
+    }
+  },
+  "descriptionPara2": "今天照片中的主角是奎雷英，这里的滑坡至今仍以每年数厘米的速度移动。其名称源自古诺尔斯语；相传过去农民曾利用这里奇特的地形，把牛藏起来躲避维京人的劫掠。斯凯岛位于苏格兰本土西海岸外，遍布荒野、古堡和如画的村庄，正适合在此举杯庆祝苏格兰的守护圣人。",
+  "descriptionPara3": "",
+  "isoDate": "20261130",
+  "headline": "滑移中的斯凯岛",
+  "quickFact": "相传圣鲁尔将圣安德鲁的圣物从希腊带到苏格兰，并在如今圣安德鲁斯镇附近遭遇海难。",
+  "triviaId": "HPQuiz_20261130_QuiraingSkye",
+  "triviaData": {
+    "question": "哪个半岛有奎朗山滑坡？",
+    "options": [
+      {
+        "text": "斯利特",
+        "url": "/search?q=%E7%89%B9%E7%BD%97%E7%89%B9%E5%B0%BC%E4%BB%80&filters=mgzv3configlist%3A%22BingQA_Quiz_layout%22+IsConversation%3A%22True%22+btrequestsource%3A%22homepage%22+WQOskey%3A%22HPQuiz_20261130_QuiraingSkye%22+WQId%3A%221%22+WQQI%3A%220%22+WQCI%3A%220%22+UserChoices%3A%220%22+ShowTimesTaskPaneTrigger%3A%22false%22+WQSCORE%3A%220%22&FORM=HPQUIZ",
+        "bullet": "A"
+      },
+      {
+        "text": "特罗特尼什",
+        "url": "/search?q=%E7%89%B9%E7%BD%97%E7%89%B9%E5%B0%BC%E4%BB%80&filters=mgzv3configlist%3A%22BingQA_Quiz_layout%22+IsConversation%3A%22True%22+btrequestsource%3A%22homepage%22+WQOskey%3A%22HPQuiz_20261130_QuiraingSkye%22+WQId%3A%221%22+WQQI%3A%220%22+WQCI%3A%221%22+UserChoices%3A%221%22+ShowTimesTaskPaneTrigger%3A%22false%22+WQSCORE%3A%221%22&FORM=HPQUIZ",
+        "bullet": "B"
+      },
+      {
+        "text": "杜里尼什",
+        "url": "/search?q=%E7%89%B9%E7%BD%97%E7%89%B9%E5%B0%BC%E4%BB%80&filters=mgzv3configlist%3A%22BingQA_Quiz_layout%22+IsConversation%3A%22True%22+btrequestsource%3A%22homepage%22+WQOskey%3A%22HPQuiz_20261130_QuiraingSkye%22+WQId%3A%221%22+WQQI%3A%220%22+WQCI%3A%222%22+UserChoices%3A%222%22+ShowTimesTaskPaneTrigger%3A%22false%22+WQSCORE%3A%220%22&FORM=HPQUIZ",
+        "bullet": "C"
+      }
+    ]
+  }
+}
