@@ -1,0 +1,46 @@
+{
+  "caption": "南极洲日",
+  "title": "帝企鹅，毛德皇后地，南极洲",
+  "description": "还有谁比这群帝企鹅更适合向我们送上南极洲日的祝福？它们是这片冰封大陆最具代表性的物种之一。人类在这里的活动仅限于科考站和考察任务，而帝企鹅早已学会适应南极洲严酷的气候。浓密的羽毛和厚厚的脂肪层帮它们御寒。这群善于合作的伙伴还懂得分享温暖：它们挤成一团，不断轮换位置，让每只企鹅都有机会待在最暖和的中央。",
+  "copyright": "© Stefan Christmann/Nature Picture Library",
+  "date": "2026 12月 1",
+  "clickUrl": "/search?q=%e5%8d%97%e6%9e%81%e6%b4%b2%e6%97%a5&form=hpcapt&filters=HpDate:\"20261130_1600\"",
+  "imageUrls": {
+    "landscape": {
+      "highDef": "/th?id=OHR.EmperorAntarctica_ZH-CN2597241765_1920x1080.jpg",
+      "ultraHighDef": "/th?id=OHR.EmperorAntarctica_ZH-CN2597241765_UHD.jpg",
+      "wallpaper": "/th?id=OHR.EmperorAntarctica_ZH-CN2597241765_1920x1200.jpg"
+    },
+    "portrait": {
+      "highDef": "/th?id=OHR.EmperorAntarctica_ZH-CN2597241765_768x1366.jpg",
+      "ultraHighDef": "/th?id=OHR.EmperorAntarctica_ZH-CN2597241765_1080x1920.jpg",
+      "wallpaper": "/th?id=OHR.EmperorAntarctica_ZH-CN2597241765_1080x1920_logo.jpg"
+    }
+  },
+  "descriptionPara2": "12月1日是1959年《南极条约》签署的纪念日。条约旨在保护这片地球最南端的大陆，供科学研究与和平利用。每年都有数千名科学家来到这里，开展包括气候变化在内的各领域研究。气候变化正是帝企鹅繁殖和养育幼崽所依赖的海冰面临的最大威胁。",
+  "descriptionPara3": "",
+  "isoDate": "20261201",
+  "headline": "帝企鹅的家园",
+  "quickFact": "雄性帝企鹅将唯一的一枚蛋放在脚上孵化65至75天，期间禁食，直到雏鸟破壳。",
+  "triviaId": "HPQuiz_20261201_EmperorAntarctica",
+  "triviaData": {
+    "question": "哪种适应性帮助帝企鹅抵御南极严寒？",
+    "options": [
+      {
+        "text": "长腿",
+        "url": "/search?q=%E5%8E%9A%E8%84%82%E5%B1%82&filters=mgzv3configlist%3A%22BingQA_Quiz_layout%22+IsConversation%3A%22True%22+btrequestsource%3A%22homepage%22+WQOskey%3A%22HPQuiz_20261201_EmperorAntarctica%22+WQId%3A%221%22+WQQI%3A%220%22+WQCI%3A%220%22+UserChoices%3A%220%22+ShowTimesTaskPaneTrigger%3A%22false%22+WQSCORE%3A%220%22&FORM=HPQUIZ",
+        "bullet": "A"
+      },
+      {
+        "text": "厚脂层",
+        "url": "/search?q=%E5%8E%9A%E8%84%82%E5%B1%82&filters=mgzv3configlist%3A%22BingQA_Quiz_layout%22+IsConversation%3A%22True%22+btrequestsource%3A%22homepage%22+WQOskey%3A%22HPQuiz_20261201_EmperorAntarctica%22+WQId%3A%221%22+WQQI%3A%220%22+WQCI%3A%221%22+UserChoices%3A%221%22+ShowTimesTaskPaneTrigger%3A%22false%22+WQSCORE%3A%221%22&FORM=HPQUIZ",
+        "bullet": "B"
+      },
+      {
+        "text": "大喙",
+        "url": "/search?q=%E5%8E%9A%E8%84%82%E5%B1%82&filters=mgzv3configlist%3A%22BingQA_Quiz_layout%22+IsConversation%3A%22True%22+btrequestsource%3A%22homepage%22+WQOskey%3A%22HPQuiz_20261201_EmperorAntarctica%22+WQId%3A%221%22+WQQI%3A%220%22+WQCI%3A%222%22+UserChoices%3A%222%22+ShowTimesTaskPaneTrigger%3A%22false%22+WQSCORE%3A%220%22&FORM=HPQUIZ",
+        "bullet": "C"
+      }
+    ]
+  }
+}
