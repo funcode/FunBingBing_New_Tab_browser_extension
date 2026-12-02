@@ -1,0 +1,46 @@
+{
+  "caption": "马耳他瓦莱塔的日出",
+  "title": "瓦莱塔历史名城，马耳他",
+  "description": "堡垒之城瓦莱塔高踞马耳他海岸，四周雄伟的城墙从地中海边拔地而起。",
+  "copyright": "© RudyBalasko/Getty Images",
+  "date": "2026 12月 2",
+  "clickUrl": "/search?q=%e7%93%a6%e8%8e%b1%e5%a1%94+%e9%a9%ac%e8%80%b3%e4%bb%96&form=hpcapt&filters=HpDate:\"20261201_1600\"",
+  "imageUrls": {
+    "landscape": {
+      "highDef": "/th?id=OHR.ValettaSunrise_ZH-CN2806828520_1920x1080.jpg",
+      "ultraHighDef": "/th?id=OHR.ValettaSunrise_ZH-CN2806828520_UHD.jpg",
+      "wallpaper": "/th?id=OHR.ValettaSunrise_ZH-CN2806828520_1920x1200.jpg"
+    },
+    "portrait": {
+      "highDef": "/th?id=OHR.ValettaSunrise_ZH-CN2806828520_768x1366.jpg",
+      "ultraHighDef": "/th?id=OHR.ValettaSunrise_ZH-CN2806828520_1080x1920.jpg",
+      "wallpaper": "/th?id=OHR.ValettaSunrise_ZH-CN2806828520_1080x1920_logo.jpg"
+    }
+  },
+  "descriptionPara2": "1566年，马耳他遭奥斯曼帝国围攻一年后，执政的圣约翰骑士团建起了这座城市，以抵御未来的入侵。",
+  "descriptionPara3": "这座城市以当地开采的石灰岩建成，呈现蜂蜜般的金黄色；它还是联合国教科文组织世界遗产，拥有世界上最密集的历史古迹群之一。今天照片中的尖塔属于建于19世纪40年代的圣保罗副主教座堂，而巨大的穹顶则属于始建于1570年的卡梅尔山圣母圣殿。第二次世界大战期间，马耳他再次遭围攻，这座教堂受到轰炸；1958年重建时，它增添了一座更大的钢筋混凝土穹顶。如今，教堂象征着这座小岛坚韧不屈的精神。长期以来，马耳他作为贸易枢纽、海军基地和连接各大陆的桥梁，具有重要战略地位，也因此屡屡成为觊觎的目标。",
+  "isoDate": "20261202",
+  "headline": "瓦莱塔的黎明",
+  "quickFact": "尽管瓦莱塔地处多丘陵的半岛，16世纪的军事工程师仍为这座城市规划了整齐的网格状街道。",
+  "triviaId": "HPQuiz_20261202_ValettaSunrise",
+  "triviaData": {
+    "question": "哪种材料赋予瓦莱塔蜂蜜般的色调？",
+    "options": [
+      {
+        "text": "花岗岩",
+        "url": "/search?q=%E7%9F%B3%E7%81%B0%E5%B2%A9&filters=mgzv3configlist%3A%22BingQA_Quiz_layout%22+IsConversation%3A%22True%22+btrequestsource%3A%22homepage%22+WQOskey%3A%22HPQuiz_20261202_ValettaSunrise%22+WQId%3A%221%22+WQQI%3A%220%22+WQCI%3A%220%22+UserChoices%3A%220%22+ShowTimesTaskPaneTrigger%3A%22false%22+WQSCORE%3A%220%22&FORM=HPQUIZ",
+        "bullet": "A"
+      },
+      {
+        "text": "砂岩",
+        "url": "/search?q=%E7%9F%B3%E7%81%B0%E5%B2%A9&filters=mgzv3configlist%3A%22BingQA_Quiz_layout%22+IsConversation%3A%22True%22+btrequestsource%3A%22homepage%22+WQOskey%3A%22HPQuiz_20261202_ValettaSunrise%22+WQId%3A%221%22+WQQI%3A%220%22+WQCI%3A%221%22+UserChoices%3A%221%22+ShowTimesTaskPaneTrigger%3A%22false%22+WQSCORE%3A%220%22&FORM=HPQUIZ",
+        "bullet": "B"
+      },
+      {
+        "text": "石灰岩",
+        "url": "/search?q=%E7%9F%B3%E7%81%B0%E5%B2%A9&filters=mgzv3configlist%3A%22BingQA_Quiz_layout%22+IsConversation%3A%22True%22+btrequestsource%3A%22homepage%22+WQOskey%3A%22HPQuiz_20261202_ValettaSunrise%22+WQId%3A%221%22+WQQI%3A%220%22+WQCI%3A%222%22+UserChoices%3A%222%22+ShowTimesTaskPaneTrigger%3A%22false%22+WQSCORE%3A%221%22&FORM=HPQUIZ",
+        "bullet": "C"
+      }
+    ]
+  }
+}
