@@ -1,0 +1,46 @@
+{
+  "caption": "国际猎豹日",
+  "title": "雌猎豹与幼崽，桑布鲁地区，肯尼亚",
+  "description": "猎豹是世界上跑得最快的陆地动物，身体构造天生适合疾驰。它们身形修长，爪子可部分伸缩，长腿和长尾有助于保持平衡、抓牢地面并急速转弯。它们只需短短几秒就能从静止加速到每小时60英里（约97公里），比许多跑车还快。猎豹不会吼叫，而是通过啁啾声、呼噜声、低吼和尖叫交流；这些声音在数英里外也能听到。猎豹如此非凡，却也是世界上最濒危的大型猫科动物之一。",
+  "copyright": "© Andy Rouse/Nature Picture Library",
+  "date": "2026 12月 4",
+  "clickUrl": "/search?q=%e5%9b%bd%e9%99%85%e7%8c%8e%e8%b1%b9%e6%97%a5&form=hpcapt&filters=HpDate:\"20261203_1600\"",
+  "imageUrls": {
+    "landscape": {
+      "highDef": "/th?id=OHR.CheetahLove_ZH-CN3674247757_1920x1080.jpg",
+      "ultraHighDef": "/th?id=OHR.CheetahLove_ZH-CN3674247757_UHD.jpg",
+      "wallpaper": "/th?id=OHR.CheetahLove_ZH-CN3674247757_1920x1200.jpg"
+    },
+    "portrait": {
+      "highDef": "/th?id=OHR.CheetahLove_ZH-CN3674247757_768x1366.jpg",
+      "ultraHighDef": "/th?id=OHR.CheetahLove_ZH-CN3674247757_1080x1920.jpg",
+      "wallpaper": "/th?id=OHR.CheetahLove_ZH-CN3674247757_1080x1920_logo.jpg"
+    }
+  },
+  "descriptionPara2": "今天既是国际猎豹日，也是世界野生动物保护日，提醒人们关注全球各地的猎豹和其他受威胁物种。它们面临的困境主要源于栖息地丧失和人与野生动物的冲突。从今天照片中的猎豹母子，到它们赖以生存的栖息地，保护工作正帮助这些脆弱物种在野外拥有未来。",
+  "descriptionPara3": "",
+  "isoDate": "20261204",
+  "headline": "让野外的斑点身影长存",
+  "quickFact": "全速奔跑时，猎豹每一步可跨越6至7米，步幅远超其身长，因而能以大跨步迅速前进。",
+  "triviaId": "HPQuiz_20261204_CheetahLove",
+  "triviaData": {
+    "question": "哪种特征帮助猎豹快速转向？",
+    "options": [
+      {
+        "text": "浓密鬃毛",
+        "url": "/search?q=%E9%95%BF%E5%B0%BE&filters=mgzv3configlist%3A%22BingQA_Quiz_layout%22+IsConversation%3A%22True%22+btrequestsource%3A%22homepage%22+WQOskey%3A%22HPQuiz_20261204_CheetahLove%22+WQId%3A%221%22+WQQI%3A%220%22+WQCI%3A%220%22+UserChoices%3A%220%22+ShowTimesTaskPaneTrigger%3A%22false%22+WQSCORE%3A%220%22&FORM=HPQUIZ",
+        "bullet": "A"
+      },
+      {
+        "text": "短耳",
+        "url": "/search?q=%E9%95%BF%E5%B0%BE&filters=mgzv3configlist%3A%22BingQA_Quiz_layout%22+IsConversation%3A%22True%22+btrequestsource%3A%22homepage%22+WQOskey%3A%22HPQuiz_20261204_CheetahLove%22+WQId%3A%221%22+WQQI%3A%220%22+WQCI%3A%221%22+UserChoices%3A%221%22+ShowTimesTaskPaneTrigger%3A%22false%22+WQSCORE%3A%220%22&FORM=HPQUIZ",
+        "bullet": "B"
+      },
+      {
+        "text": "长尾",
+        "url": "/search?q=%E9%95%BF%E5%B0%BE&filters=mgzv3configlist%3A%22BingQA_Quiz_layout%22+IsConversation%3A%22True%22+btrequestsource%3A%22homepage%22+WQOskey%3A%22HPQuiz_20261204_CheetahLove%22+WQId%3A%221%22+WQQI%3A%220%22+WQCI%3A%222%22+UserChoices%3A%222%22+ShowTimesTaskPaneTrigger%3A%22false%22+WQSCORE%3A%221%22&FORM=HPQUIZ",
+        "bullet": "C"
+      }
+    ]
+  }
+}
