@@ -1,0 +1,46 @@
+{
+  "caption": "俯瞰多瑙河的渔人堡，匈牙利",
+  "title": "俯瞰多瑙河的渔人堡，布达佩斯，匈牙利",
+  "description": "渔人堡高踞多瑙河畔，坐落于历史悠久的布达城堡区。从这里可以饱览布达佩斯的风光；该区是联合国教科文组织世界遗产的一部分。这座中世纪风格的建筑建于1895年至1902年，为纪念匈牙利建国一千周年而修建。它的七座塔楼象征着与公元895年匈牙利建国有关的马扎尔部落首领。在今天的图片中，渔人堡宛如童话世界里的石塔隔着蜿蜒的多瑙河，遥望醒目的匈牙利国会大厦。暮色中的布达佩斯沐浴在绚丽的晚霞下，呈现出梦幻般的电影画面。",
+  "copyright": "© ZoltanGabor/Getty Images",
+  "date": "2026 12月 6",
+  "clickUrl": "/search?q=%e6%b8%94%e4%ba%ba%e5%a0%a1&form=hpcapt&filters=HpDate:\"20261205_1600\"",
+  "imageUrls": {
+    "landscape": {
+      "highDef": "/th?id=OHR.BlueDanube_ZH-CN4053999132_1920x1080.jpg",
+      "ultraHighDef": "/th?id=OHR.BlueDanube_ZH-CN4053999132_UHD.jpg",
+      "wallpaper": "/th?id=OHR.BlueDanube_ZH-CN4053999132_1920x1200.jpg"
+    },
+    "portrait": {
+      "highDef": "/th?id=OHR.BlueDanube_ZH-CN4053999132_768x1366.jpg",
+      "ultraHighDef": "/th?id=OHR.BlueDanube_ZH-CN4053999132_1080x1920.jpg",
+      "wallpaper": "/th?id=OHR.BlueDanube_ZH-CN4053999132_1080x1920_logo.jpg"
+    }
+  },
+  "descriptionPara2": "",
+  "descriptionPara3": "",
+  "isoDate": "20261206",
+  "headline": "童话般的全景",
+  "quickFact": "渔人堡城墙下藏着圣米迦勒礼拜堂，这座隐秘圣所的部分墙体可追溯至中世纪。",
+  "triviaId": "HPQuiz_20261206_BlueDanube",
+  "triviaData": {
+    "question": "渔人堡俯瞰的是哪条河流？",
+    "options": [
+      {
+        "text": "多瑙河",
+        "url": "/search?q=%E5%A4%9A%E7%91%99%E6%B2%B3&filters=mgzv3configlist%3A%22BingQA_Quiz_layout%22+IsConversation%3A%22True%22+btrequestsource%3A%22homepage%22+WQOskey%3A%22HPQuiz_20261206_BlueDanube%22+WQId%3A%221%22+WQQI%3A%220%22+WQCI%3A%220%22+UserChoices%3A%220%22+ShowTimesTaskPaneTrigger%3A%22false%22+WQSCORE%3A%221%22&FORM=HPQUIZ",
+        "bullet": "A"
+      },
+      {
+        "text": "塞纳河",
+        "url": "/search?q=%E5%A4%9A%E7%91%99%E6%B2%B3&filters=mgzv3configlist%3A%22BingQA_Quiz_layout%22+IsConversation%3A%22True%22+btrequestsource%3A%22homepage%22+WQOskey%3A%22HPQuiz_20261206_BlueDanube%22+WQId%3A%221%22+WQQI%3A%220%22+WQCI%3A%221%22+UserChoices%3A%221%22+ShowTimesTaskPaneTrigger%3A%22false%22+WQSCORE%3A%220%22&FORM=HPQUIZ",
+        "bullet": "B"
+      },
+      {
+        "text": "莱茵河",
+        "url": "/search?q=%E5%A4%9A%E7%91%99%E6%B2%B3&filters=mgzv3configlist%3A%22BingQA_Quiz_layout%22+IsConversation%3A%22True%22+btrequestsource%3A%22homepage%22+WQOskey%3A%22HPQuiz_20261206_BlueDanube%22+WQId%3A%221%22+WQQI%3A%220%22+WQCI%3A%222%22+UserChoices%3A%222%22+ShowTimesTaskPaneTrigger%3A%22false%22+WQSCORE%3A%220%22&FORM=HPQUIZ",
+        "bullet": "C"
+      }
+    ]
+  }
+}
