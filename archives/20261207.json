@@ -1,0 +1,46 @@
+{
+  "caption": "喀纳斯的雪景，新疆，中国",
+  "title": "喀纳斯冬日雪景，新疆，中国",
+  "description": "在中国传统文化中，大雪意味着仲冬时节正式拉开序幕。随着气温逐渐下降，雪花纷纷飘落，大地也进入静谧的休养时节。中国各地延续着丰富的冬日习俗：北方人家忙着腌制肉食、储藏冬菜，为寒冬做好准备；人们也会围坐一桌，品尝温热滋补的时令美食，在团聚中感受冬日的温情。从迎接初雪到围炉共享家常滋味，这些传统习俗承载着中国人顺应时节、珍惜生活的朴素智慧。",
+  "copyright": "© HuanPhoto/Shutterstock",
+  "date": "2026 12月 7",
+  "clickUrl": "/search?q=%e5%a4%a7%e9%9b%aa%e8%8a%82%e6%b0%94&form=hpcapt&filters=HpDate:\"20261206_1600\"",
+  "imageUrls": {
+    "landscape": {
+      "highDef": "/th?id=OHR.DaxueY26_ZH-CN4028726564_1920x1080.jpg",
+      "ultraHighDef": "/th?id=OHR.DaxueY26_ZH-CN4028726564_UHD.jpg",
+      "wallpaper": "/th?id=OHR.DaxueY26_ZH-CN4028726564_1920x1200.jpg"
+    },
+    "portrait": {
+      "highDef": "/th?id=OHR.DaxueY26_ZH-CN4028726564_768x1366.jpg",
+      "ultraHighDef": "/th?id=OHR.DaxueY26_ZH-CN4028726564_1080x1920.jpg",
+      "wallpaper": "/th?id=OHR.DaxueY26_ZH-CN4028726564_1080x1920_logo.jpg"
+    }
+  },
+  "descriptionPara2": "坐落于新疆阿尔泰山脉深处的喀纳斯，在冬日展现出别样的壮美。连绵的雪峰高耸入云，覆满白雪的云杉林沿着山峦铺展，蜿蜒的河流穿行于静谧的雪谷之间。薄雾轻轻掠过冰雪覆盖的原野，为山林与河谷蒙上一层朦胧诗意。粉紫色的天空映衬着皑皑雪山，天地仿佛化作一幅清冷而梦幻的冬日画卷。",
+  "descriptionPara3": "",
+  "isoDate": "20261207",
+  "headline": "冬日的静谧雪境",
+  "quickFact": "大雪是中国传统二十四节气中的第二十一个节气，通常在每年12月7日前后到来。此时天气愈发寒冷，许多地区降雪渐多，天地间逐渐铺展出银装素裹的冬日景象。",
+  "triviaId": "HPQuiz_20261207_DaxueY26",
+  "triviaData": {
+    "question": "哪座山脉是喀纳斯冬季景色的所在地？",
+    "options": [
+      {
+        "text": "喜马拉雅山",
+        "url": "/search?q=%E9%98%BF%E5%B0%94%E6%B3%B0%E5%B1%B1&filters=mgzv3configlist%3A%22BingQA_Quiz_layout%22+IsConversation%3A%22True%22+btrequestsource%3A%22homepage%22+WQOskey%3A%22HPQuiz_20261207_DaxueY26%22+WQId%3A%221%22+WQQI%3A%220%22+WQCI%3A%220%22+UserChoices%3A%220%22+ShowTimesTaskPaneTrigger%3A%22false%22+WQSCORE%3A%220%22&FORM=HPQUIZ",
+        "bullet": "A"
+      },
+      {
+        "text": "阿尔泰山",
+        "url": "/search?q=%E9%98%BF%E5%B0%94%E6%B3%B0%E5%B1%B1&filters=mgzv3configlist%3A%22BingQA_Quiz_layout%22+IsConversation%3A%22True%22+btrequestsource%3A%22homepage%22+WQOskey%3A%22HPQuiz_20261207_DaxueY26%22+WQId%3A%221%22+WQQI%3A%220%22+WQCI%3A%221%22+UserChoices%3A%221%22+ShowTimesTaskPaneTrigger%3A%22false%22+WQSCORE%3A%221%22&FORM=HPQUIZ",
+        "bullet": "B"
+      },
+      {
+        "text": "天山",
+        "url": "/search?q=%E9%98%BF%E5%B0%94%E6%B3%B0%E5%B1%B1&filters=mgzv3configlist%3A%22BingQA_Quiz_layout%22+IsConversation%3A%22True%22+btrequestsource%3A%22homepage%22+WQOskey%3A%22HPQuiz_20261207_DaxueY26%22+WQId%3A%221%22+WQQI%3A%220%22+WQCI%3A%222%22+UserChoices%3A%222%22+ShowTimesTaskPaneTrigger%3A%22false%22+WQSCORE%3A%220%22&FORM=HPQUIZ",
+        "bullet": "C"
+      }
+    ]
+  }
+}
