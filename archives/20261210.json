@@ -1,0 +1,46 @@
+{
+  "caption": "黎明时分的黇鹿，柴郡，英格兰",
+  "title": "黎明时分的黇鹿，柴郡，英格兰",
+  "description": "在英格兰西北部的树林间，今天图片中的一只黇鹿缓缓现身。金色阳光穿过树木，映出它呼出的白气，让清晨的漫步化作迷人的景象。黇鹿身形优雅，鹿角独具特色，很容易辨认；成年雄鹿的鹿角会长得宽大而扁平。它们的毛色各异，既有常见的带斑点栗色，也有深色甚至近乎白色。几个世纪以来，黇鹿一直在林野间自由活动，在英国的林地、草原和公园中都很常见。",
+  "copyright": "© Ben Hall/Nature Picture Library",
+  "date": "2026 12月 10",
+  "clickUrl": "/search?q=%e9%bb%87%e9%b9%bf&form=hpcapt&filters=HpDate:\"20261209_1600\"",
+  "imageUrls": {
+    "landscape": {
+      "highDef": "/th?id=OHR.CheshireDeer_ZH-CN4262413621_1920x1080.jpg",
+      "ultraHighDef": "/th?id=OHR.CheshireDeer_ZH-CN4262413621_UHD.jpg",
+      "wallpaper": "/th?id=OHR.CheshireDeer_ZH-CN4262413621_1920x1200.jpg"
+    },
+    "portrait": {
+      "highDef": "/th?id=OHR.CheshireDeer_ZH-CN4262413621_768x1366.jpg",
+      "ultraHighDef": "/th?id=OHR.CheshireDeer_ZH-CN4262413621_1080x1920.jpg",
+      "wallpaper": "/th?id=OHR.CheshireDeer_ZH-CN4262413621_1080x1920_logo.jpg"
+    }
+  },
+  "descriptionPara2": "",
+  "descriptionPara3": "",
+  "isoDate": "20261210",
+  "headline": "荒野的呼吸",
+  "quickFact": "黇鹿并非英国原生物种：罗马人将它们引入英国，诺曼征服之前它们又被重新引入。",
+  "triviaId": "HPQuiz_20261210_CheshireDeer",
+  "triviaData": {
+    "question": "雄性欧洲斑鹿的鹿角有何独特特征？",
+    "options": [
+      {
+        "text": "短而尖",
+        "url": "/search?q=%E5%AE%BD%E9%98%94%E5%B9%B3%E5%9D%A6&filters=mgzv3configlist%3A%22BingQA_Quiz_layout%22+IsConversation%3A%22True%22+btrequestsource%3A%22homepage%22+WQOskey%3A%22HPQuiz_20261210_CheshireDeer%22+WQId%3A%221%22+WQQI%3A%220%22+WQCI%3A%220%22+UserChoices%3A%220%22+ShowTimesTaskPaneTrigger%3A%22false%22+WQSCORE%3A%220%22&FORM=HPQUIZ",
+        "bullet": "A"
+      },
+      {
+        "text": "宽阔平坦",
+        "url": "/search?q=%E5%AE%BD%E9%98%94%E5%B9%B3%E5%9D%A6&filters=mgzv3configlist%3A%22BingQA_Quiz_layout%22+IsConversation%3A%22True%22+btrequestsource%3A%22homepage%22+WQOskey%3A%22HPQuiz_20261210_CheshireDeer%22+WQId%3A%221%22+WQQI%3A%220%22+WQCI%3A%221%22+UserChoices%3A%221%22+ShowTimesTaskPaneTrigger%3A%22false%22+WQSCORE%3A%221%22&FORM=HPQUIZ",
+        "bullet": "B"
+      },
+      {
+        "text": "弯曲且纤细",
+        "url": "/search?q=%E5%AE%BD%E9%98%94%E5%B9%B3%E5%9D%A6&filters=mgzv3configlist%3A%22BingQA_Quiz_layout%22+IsConversation%3A%22True%22+btrequestsource%3A%22homepage%22+WQOskey%3A%22HPQuiz_20261210_CheshireDeer%22+WQId%3A%221%22+WQQI%3A%220%22+WQCI%3A%222%22+UserChoices%3A%222%22+ShowTimesTaskPaneTrigger%3A%22false%22+WQSCORE%3A%220%22&FORM=HPQUIZ",
+        "bullet": "C"
+      }
+    ]
+  }
+}
