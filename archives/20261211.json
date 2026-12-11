@@ -1,0 +1,46 @@
+{
+  "caption": "国际山岳日",
+  "title": "喜马拉雅山群峰全景，摄于乔普塔，北阿坎德邦，印度",
+  "description": "欢迎来到喜马拉雅山脉。这里不仅坐落着世界上一些最高的山峰，还生活着逾5000万人。这条山脉绵延约1500英里，横跨五个国家；从山麓的热带气候区，到珠穆朗玛峰和乔戈里峰（K2）严酷而冰封的峰顶，气温变化极大。这片壮观的山脉也是多条大河与数千条冰川的源头。然而，随着气候变化，冰川不断消融，冰川湖也越来越不稳定，给山区居民带来了新的危险。",
+  "copyright": "© anand purohit/Getty Images",
+  "date": "2026 12月 11",
+  "clickUrl": "/search?q=%e5%9b%bd%e9%99%85%e5%b1%b1%e5%b2%b3%e6%97%a5&form=hpcapt&filters=HpDate:\"20261210_1600\"",
+  "imageUrls": {
+    "landscape": {
+      "highDef": "/th?id=OHR.ChoptaTrek_ZH-CN8677683769_1920x1080.jpg",
+      "ultraHighDef": "/th?id=OHR.ChoptaTrek_ZH-CN8677683769_UHD.jpg",
+      "wallpaper": "/th?id=OHR.ChoptaTrek_ZH-CN8677683769_1920x1200.jpg"
+    },
+    "portrait": {
+      "highDef": "/th?id=OHR.ChoptaTrek_ZH-CN8677683769_768x1366.jpg",
+      "ultraHighDef": "/th?id=OHR.ChoptaTrek_ZH-CN8677683769_1080x1920.jpg",
+      "wallpaper": "/th?id=OHR.ChoptaTrek_ZH-CN8677683769_1080x1920_logo.jpg"
+    }
+  },
+  "descriptionPara2": "在国际山岳日，我们赞美这些美丽的庞然大物，同时也正视它们面临的挑战，认识到它们对世界各地社区的重要性。今天的图片拍摄于印度北部的北阿坎德邦，从乔普塔可以看到夕阳最后一抹光芒洒在加瓦尔喜马拉雅山脉的群峰上。",
+  "descriptionPara3": "",
+  "isoDate": "20261211",
+  "headline": "礼赞大自然的巨人",
+  "quickFact": "联合国自2003年以来每年于12月11日纪念国际山岳日，以唤起人们对山区社区和生态系统的关注。",
+  "triviaId": "HPQuiz_20261211_ChoptaTrek",
+  "triviaData": {
+    "question": "哪座山脉包含珠穆朗玛峰和乔戈里峰等高峰？",
+    "options": [
+      {
+        "text": "安第斯山脉",
+        "url": "/search?q=%E5%96%9C%E9%A9%AC%E6%8B%89%E9%9B%85%E5%B1%B1&filters=mgzv3configlist%3A%22BingQA_Quiz_layout%22+IsConversation%3A%22True%22+btrequestsource%3A%22homepage%22+WQOskey%3A%22HPQuiz_20261211_ChoptaTrek%22+WQId%3A%221%22+WQQI%3A%220%22+WQCI%3A%220%22+UserChoices%3A%220%22+ShowTimesTaskPaneTrigger%3A%22false%22+WQSCORE%3A%220%22&FORM=HPQUIZ",
+        "bullet": "A"
+      },
+      {
+        "text": "阿尔卑斯山",
+        "url": "/search?q=%E5%96%9C%E9%A9%AC%E6%8B%89%E9%9B%85%E5%B1%B1&filters=mgzv3configlist%3A%22BingQA_Quiz_layout%22+IsConversation%3A%22True%22+btrequestsource%3A%22homepage%22+WQOskey%3A%22HPQuiz_20261211_ChoptaTrek%22+WQId%3A%221%22+WQQI%3A%220%22+WQCI%3A%221%22+UserChoices%3A%221%22+ShowTimesTaskPaneTrigger%3A%22false%22+WQSCORE%3A%220%22&FORM=HPQUIZ",
+        "bullet": "B"
+      },
+      {
+        "text": "喜马拉雅山",
+        "url": "/search?q=%E5%96%9C%E9%A9%AC%E6%8B%89%E9%9B%85%E5%B1%B1&filters=mgzv3configlist%3A%22BingQA_Quiz_layout%22+IsConversation%3A%22True%22+btrequestsource%3A%22homepage%22+WQOskey%3A%22HPQuiz_20261211_ChoptaTrek%22+WQId%3A%221%22+WQQI%3A%220%22+WQCI%3A%222%22+UserChoices%3A%222%22+ShowTimesTaskPaneTrigger%3A%22false%22+WQSCORE%3A%221%22&FORM=HPQUIZ",
+        "bullet": "C"
+      }
+    ]
+  }
+}
