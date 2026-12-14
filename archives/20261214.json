@@ -1,0 +1,46 @@
+{
+  "caption": "栖息在桤木上的白腰朱顶雀",
+  "title": "暴风雪中栖息在桤木上的白腰朱顶雀，纽约，美国",
+  "description": "一只白腰朱顶雀落在桤木枝上寻找食物，为这幅冬日景象增添了一抹亮色。在北方食物匮乏的某些年份，这些体型小巧的冬季雀鸟会大群飞抵加拿大各地和美国北部。人们有时能在自家后院的喂鸟器旁看到它们；它们也是眼光敏锐的观鸟爱好者在今天开始的奥杜邦圣诞节鸟类统计中追踪的数百种鸟类之一。这项活动汇集了数千名志愿者，他们在12月14日至1月5日之间，选定所在地区指定的一天，记录自己看到或听到的每一种鸟。从美洲隼到斑尾鵟，数百种鸟类都会被纳入统计，帮助人们追踪鸟类种群数量和迁徙模式。",
+  "copyright": "© Marie Read/Minden Pictures",
+  "date": "2026 12月 14",
+  "clickUrl": "/search?q=%e6%9c%b1%e9%a1%b6%e9%9b%80&form=hpcapt&filters=HpDate:\"20261213_1600\"",
+  "imageUrls": {
+    "landscape": {
+      "highDef": "/th?id=OHR.CarduelisFlammea_ZH-CN6704504459_1920x1080.jpg",
+      "ultraHighDef": "/th?id=OHR.CarduelisFlammea_ZH-CN6704504459_UHD.jpg",
+      "wallpaper": "/th?id=OHR.CarduelisFlammea_ZH-CN6704504459_1920x1200.jpg"
+    },
+    "portrait": {
+      "highDef": "/th?id=OHR.CarduelisFlammea_ZH-CN6704504459_768x1366.jpg",
+      "ultraHighDef": "/th?id=OHR.CarduelisFlammea_ZH-CN6704504459_1080x1920.jpg",
+      "wallpaper": "/th?id=OHR.CarduelisFlammea_ZH-CN6704504459_1080x1920_logo.jpg"
+    }
+  },
+  "descriptionPara2": "这项活动于1900年由仅仅27名观鸟爱好者发起，此后已扩展到整个美洲，成为世界上持续时间最长的公众科学项目之一。",
+  "descriptionPara3": "",
+  "isoDate": "20261214",
+  "headline": "观鸟爱好者，集合！",
+  "quickFact": "白腰朱顶雀在北极地区筑巢；在种群数量激增或食物短缺引发的鸟类大量迁入年份，它们会成群抵达加拿大和美国北部。",
+  "triviaId": "HPQuiz_20261214_CarduelisFlammea",
+  "triviaData": {
+    "question": "哪个国家能见到大量白腰红雀群？",
+    "options": [
+      {
+        "text": "墨西哥",
+        "url": "/search?q=%E5%8A%A0%E6%8B%BF%E5%A4%A7&filters=mgzv3configlist%3A%22BingQA_Quiz_layout%22+IsConversation%3A%22True%22+btrequestsource%3A%22homepage%22+WQOskey%3A%22HPQuiz_20261214_CarduelisFlammea%22+WQId%3A%221%22+WQQI%3A%220%22+WQCI%3A%220%22+UserChoices%3A%220%22+ShowTimesTaskPaneTrigger%3A%22false%22+WQSCORE%3A%220%22&FORM=HPQUIZ",
+        "bullet": "A"
+      },
+      {
+        "text": "加拿大",
+        "url": "/search?q=%E5%8A%A0%E6%8B%BF%E5%A4%A7&filters=mgzv3configlist%3A%22BingQA_Quiz_layout%22+IsConversation%3A%22True%22+btrequestsource%3A%22homepage%22+WQOskey%3A%22HPQuiz_20261214_CarduelisFlammea%22+WQId%3A%221%22+WQQI%3A%220%22+WQCI%3A%221%22+UserChoices%3A%221%22+ShowTimesTaskPaneTrigger%3A%22false%22+WQSCORE%3A%221%22&FORM=HPQUIZ",
+        "bullet": "B"
+      },
+      {
+        "text": "秘鲁",
+        "url": "/search?q=%E5%8A%A0%E6%8B%BF%E5%A4%A7&filters=mgzv3configlist%3A%22BingQA_Quiz_layout%22+IsConversation%3A%22True%22+btrequestsource%3A%22homepage%22+WQOskey%3A%22HPQuiz_20261214_CarduelisFlammea%22+WQId%3A%221%22+WQQI%3A%220%22+WQCI%3A%222%22+UserChoices%3A%222%22+ShowTimesTaskPaneTrigger%3A%22false%22+WQSCORE%3A%220%22&FORM=HPQUIZ",
+        "bullet": "C"
+      }
+    ]
+  }
+}
