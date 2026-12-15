@@ -1,0 +1,46 @@
+{
+  "caption": "圣诞集市，拉芬纳峡谷，德国",
+  "title": "圣诞集市，拉芬纳峡谷，黑森林，德国",
+  "description": "其他圣诞集市多设在商店和教堂环绕的城镇广场，而今天图片中的集市则坐落在德国西南部巴登-符腾堡州拉芬纳峡谷陡峭而林木葱郁的山坡间。这个小集市依偎在黑森林腹地一座高耸的铁路高架桥拱券下，商贩在此售卖木制玩具、布谷鸟钟和其他当地手工艺品。美食爱好者可以循着香气来到摆满黑森林特色美食的摊位，品尝暖心美食，再喝上一杯热红酒、热巧克力或苹果酒。夜幕降临后，拉芬纳桥的拱券亮起不同颜色的灯光，为这片节日景象增添光彩；火车尚未隆隆驶过头顶，汽笛声便已沿峡谷回荡，宣告它的到来。",
+  "copyright": "© Arnulf Hettrich/Getty Images",
+  "date": "2026 12月 15",
+  "clickUrl": "/search?q=%e6%8b%89%e8%8a%ac%e7%ba%b3%e5%b3%a1%e8%b0%b7%e5%9c%a3%e8%af%9e%e9%9b%86%e5%b8%82&form=hpcapt&filters=HpDate:\"20261214_1600\"",
+  "imageUrls": {
+    "landscape": {
+      "highDef": "/th?id=OHR.BlackForest_ZH-CN0985743298_1920x1080.jpg",
+      "ultraHighDef": "/th?id=OHR.BlackForest_ZH-CN0985743298_UHD.jpg",
+      "wallpaper": "/th?id=OHR.BlackForest_ZH-CN0985743298_1920x1200.jpg"
+    },
+    "portrait": {
+      "highDef": "/th?id=OHR.BlackForest_ZH-CN0985743298_768x1366.jpg",
+      "ultraHighDef": "/th?id=OHR.BlackForest_ZH-CN0985743298_1080x1920.jpg",
+      "wallpaper": "/th?id=OHR.BlackForest_ZH-CN0985743298_1080x1920_logo.jpg"
+    }
+  },
+  "descriptionPara2": "",
+  "descriptionPara3": "",
+  "isoDate": "20261215",
+  "headline": "黑森林中的璀璨灯火",
+  "quickFact": "德国黑森林的拉文纳峡谷圣诞集市旁，是一座高40米、属于地狱谷铁路的铁路高架桥。",
+  "triviaId": "HPQuiz_20261215_BlackForest",
+  "triviaData": {
+    "question": "奥杜邦圣诞鸟类计数主要监测什么？",
+    "options": [
+      {
+        "text": "筑巢习性",
+        "url": "/search?q=%E7%A7%8D%E7%BE%A4%E5%8F%98%E5%8C%96&filters=mgzv3configlist%3A%22BingQA_Quiz_layout%22+IsConversation%3A%22True%22+btrequestsource%3A%22homepage%22+WQOskey%3A%22HPQuiz_20261215_BlackForest%22+WQId%3A%221%22+WQQI%3A%220%22+WQCI%3A%220%22+UserChoices%3A%220%22+ShowTimesTaskPaneTrigger%3A%22false%22+WQSCORE%3A%220%22&FORM=HPQUIZ",
+        "bullet": "A"
+      },
+      {
+        "text": "种群变化",
+        "url": "/search?q=%E7%A7%8D%E7%BE%A4%E5%8F%98%E5%8C%96&filters=mgzv3configlist%3A%22BingQA_Quiz_layout%22+IsConversation%3A%22True%22+btrequestsource%3A%22homepage%22+WQOskey%3A%22HPQuiz_20261215_BlackForest%22+WQId%3A%221%22+WQQI%3A%220%22+WQCI%3A%221%22+UserChoices%3A%221%22+ShowTimesTaskPaneTrigger%3A%22false%22+WQSCORE%3A%221%22&FORM=HPQUIZ",
+        "bullet": "B"
+      },
+      {
+        "text": "交配仪式",
+        "url": "/search?q=%E7%A7%8D%E7%BE%A4%E5%8F%98%E5%8C%96&filters=mgzv3configlist%3A%22BingQA_Quiz_layout%22+IsConversation%3A%22True%22+btrequestsource%3A%22homepage%22+WQOskey%3A%22HPQuiz_20261215_BlackForest%22+WQId%3A%221%22+WQQI%3A%220%22+WQCI%3A%222%22+UserChoices%3A%222%22+ShowTimesTaskPaneTrigger%3A%22false%22+WQSCORE%3A%220%22&FORM=HPQUIZ",
+        "bullet": "C"
+      }
+    ]
+  }
+}
