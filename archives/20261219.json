@@ -1,0 +1,46 @@
+{
+  "caption": "两只正在爬树的大熊猫，四川省，中国",
+  "title": "两只正在爬树的大熊猫，四川省，中国",
+  "description": "今天图片中的两只大熊猫置身冬日雪景，四周雪花纷飞，黑白分明的皮毛格外醒目。多年来，大熊猫在熊类演化谱系中的位置一直令科学家困惑。它们的面部斑纹、行为和其他特征与浣熊有相似之处，曾使人们质疑大熊猫是否与浣熊亲缘关系更近；但遗传学研究证实，大熊猫是真正的熊，与北极熊、棕熊和黑熊同属熊科。与某些熊类亲戚不同，大熊猫不冬眠，全年保持活动。这些标志性的熊类原生于中国中部的山地森林，也擅长攀爬，能够凭借强健的四肢和锋利的爪子在树上行动。",
+  "copyright": "© Juan Carlos Munoz/Minden",
+  "date": "2026 12月 19",
+  "clickUrl": "/search?q=%e5%a4%a7%e7%86%8a%e7%8c%ab&form=hpcapt&filters=HpDate:\"20261218_1600\"",
+  "imageUrls": {
+    "landscape": {
+      "highDef": "/th?id=OHR.Ailuropoda_ZH-CN5419382955_1920x1080.jpg",
+      "ultraHighDef": "/th?id=OHR.Ailuropoda_ZH-CN5419382955_UHD.jpg",
+      "wallpaper": "/th?id=OHR.Ailuropoda_ZH-CN5419382955_1920x1200.jpg"
+    },
+    "portrait": {
+      "highDef": "/th?id=OHR.Ailuropoda_ZH-CN5419382955_768x1366.jpg",
+      "ultraHighDef": "/th?id=OHR.Ailuropoda_ZH-CN5419382955_1080x1920.jpg",
+      "wallpaper": "/th?id=OHR.Ailuropoda_ZH-CN5419382955_1080x1920_logo.jpg"
+    }
+  },
+  "descriptionPara2": "",
+  "descriptionPara3": "",
+  "isoDate": "20261219",
+  "headline": "黑白相映的冬天",
+  "quickFact": "大熊猫增大的腕骨像可对握的拇指一样发挥作用，帮助它抓握每天食用的竹子。",
+  "triviaId": "HPQuiz_20261219_Ailuropoda",
+  "triviaData": {
+    "question": "大熊猫的原生栖息地是哪里？",
+    "options": [
+      {
+        "text": "山林",
+        "url": "/search?q=%E5%B1%B1%E6%9E%97&filters=mgzv3configlist%3A%22BingQA_Quiz_layout%22+IsConversation%3A%22True%22+btrequestsource%3A%22homepage%22+WQOskey%3A%22HPQuiz_20261219_Ailuropoda%22+WQId%3A%221%22+WQQI%3A%220%22+WQCI%3A%220%22+UserChoices%3A%220%22+ShowTimesTaskPaneTrigger%3A%22false%22+WQSCORE%3A%221%22&FORM=HPQUIZ",
+        "bullet": "A"
+      },
+      {
+        "text": "沿海平原",
+        "url": "/search?q=%E5%B1%B1%E6%9E%97&filters=mgzv3configlist%3A%22BingQA_Quiz_layout%22+IsConversation%3A%22True%22+btrequestsource%3A%22homepage%22+WQOskey%3A%22HPQuiz_20261219_Ailuropoda%22+WQId%3A%221%22+WQQI%3A%220%22+WQCI%3A%221%22+UserChoices%3A%221%22+ShowTimesTaskPaneTrigger%3A%22false%22+WQSCORE%3A%220%22&FORM=HPQUIZ",
+        "bullet": "B"
+      },
+      {
+        "text": "沙漠山谷",
+        "url": "/search?q=%E5%B1%B1%E6%9E%97&filters=mgzv3configlist%3A%22BingQA_Quiz_layout%22+IsConversation%3A%22True%22+btrequestsource%3A%22homepage%22+WQOskey%3A%22HPQuiz_20261219_Ailuropoda%22+WQId%3A%221%22+WQQI%3A%220%22+WQCI%3A%222%22+UserChoices%3A%222%22+ShowTimesTaskPaneTrigger%3A%22false%22+WQSCORE%3A%220%22&FORM=HPQUIZ",
+        "bullet": "C"
+      }
+    ]
+  }
+}
