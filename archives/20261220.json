@@ -1,0 +1,46 @@
+{
+  "caption": "挪威哈姆诺伊上空的北极光",
+  "title": "哈姆诺伊上空的北极光，挪威",
+  "description": "绿色光带在挪威罗弗敦群岛上空舞动，照亮了白雪覆盖的群峰与深色海水之间的渔村哈姆诺伊（Hamnøy）。在今天的图片中，传统渔民小屋点亮了海岸线，映照出当地数百年来由渔业传统塑造的生活方式。冬至前后，群岛会迎来极夜，太阳连续数周停留在地平线以下。虽然夜空中可能出现北极光，但柔和的暮光也会持续数小时，为大地染上蓝色、粉色、橙色和紫色。在陡峭的山峦与绚丽的极光之下，这座渔村体现了罗弗敦群岛居民与大海之间绵延至今的深厚联系。",
+  "copyright": "© Piotr Krzeslak/Shutterstock",
+  "date": "2026 12月 20",
+  "clickUrl": "/search?q=%e6%8c%aa%e5%a8%81%e5%93%88%e5%a7%86%e8%af%ba%e4%bc%8a&form=hpcapt&filters=HpDate:\"20261219_1600\"",
+  "imageUrls": {
+    "landscape": {
+      "highDef": "/th?id=OHR.Hamnoy_ZH-CN5658619076_1920x1080.jpg",
+      "ultraHighDef": "/th?id=OHR.Hamnoy_ZH-CN5658619076_UHD.jpg",
+      "wallpaper": "/th?id=OHR.Hamnoy_ZH-CN5658619076_1920x1200.jpg"
+    },
+    "portrait": {
+      "highDef": "/th?id=OHR.Hamnoy_ZH-CN5658619076_768x1366.jpg",
+      "ultraHighDef": "/th?id=OHR.Hamnoy_ZH-CN5658619076_1080x1920.jpg",
+      "wallpaper": "/th?id=OHR.Hamnoy_ZH-CN5658619076_1080x1920_logo.jpg"
+    }
+  },
+  "descriptionPara2": "",
+  "descriptionPara3": "",
+  "isoDate": "20261220",
+  "headline": "温暖极夜",
+  "quickFact": "极光的绿色光芒来自地球高层大气中的氧；来自太空的带电粒子使氧受激发光。",
+  "triviaId": "HPQuiz_20261220_Hamnoy",
+  "triviaData": {
+    "question": "冬季在哈姆诺伊可能出现的自然现象是什么？",
+    "options": [
+      {
+        "text": "北极光",
+        "url": "/search?q=%E5%8C%97%E6%9E%81%E5%85%89&filters=mgzv3configlist%3A%22BingQA_Quiz_layout%22+IsConversation%3A%22True%22+btrequestsource%3A%22homepage%22+WQOskey%3A%22HPQuiz_20261220_Hamnoy%22+WQId%3A%221%22+WQQI%3A%220%22+WQCI%3A%220%22+UserChoices%3A%220%22+ShowTimesTaskPaneTrigger%3A%22false%22+WQSCORE%3A%221%22&FORM=HPQUIZ",
+        "bullet": "A"
+      },
+      {
+        "text": "流星雨",
+        "url": "/search?q=%E5%8C%97%E6%9E%81%E5%85%89&filters=mgzv3configlist%3A%22BingQA_Quiz_layout%22+IsConversation%3A%22True%22+btrequestsource%3A%22homepage%22+WQOskey%3A%22HPQuiz_20261220_Hamnoy%22+WQId%3A%221%22+WQQI%3A%220%22+WQCI%3A%221%22+UserChoices%3A%221%22+ShowTimesTaskPaneTrigger%3A%22false%22+WQSCORE%3A%220%22&FORM=HPQUIZ",
+        "bullet": "B"
+      },
+      {
+        "text": "火山喷发",
+        "url": "/search?q=%E5%8C%97%E6%9E%81%E5%85%89&filters=mgzv3configlist%3A%22BingQA_Quiz_layout%22+IsConversation%3A%22True%22+btrequestsource%3A%22homepage%22+WQOskey%3A%22HPQuiz_20261220_Hamnoy%22+WQId%3A%221%22+WQQI%3A%220%22+WQCI%3A%222%22+UserChoices%3A%222%22+ShowTimesTaskPaneTrigger%3A%22false%22+WQSCORE%3A%220%22&FORM=HPQUIZ",
+        "bullet": "C"
+      }
+    ]
+  }
+}
