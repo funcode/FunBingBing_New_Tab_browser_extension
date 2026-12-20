@@ -1,0 +1,46 @@
+{
+  "caption": "梦莲湖 班夫国家公园",
+  "title": "梦莲湖，班夫国家公园，加拿大",
+  "description": "梦莲湖坐落于班夫国家公园群峰之间，是加拿大最迷人的山间景观之一。冰川融水汇入湖中，使湖水呈现鲜亮的蓝绿色；高耸的十峰谷群峰环绕四周。冰川融水携带的细小岩石颗粒散射阳光，造就了湖水独特的色彩。站在湖岸，云杉和冷杉林为眼前的景色勾勒出边框；沿着徒步小径，还可以从不同角度欣赏周围的加拿大落基山脉。这是一幅由冰、岩石与岁月共同雕琢的画卷。",
+  "copyright": "© sara_winter/Getty Images",
+  "date": "2026 12月 21",
+  "clickUrl": "/search?q=%e6%a2%a6%e8%8e%b2%e6%b9%96+%e7%8f%ad%e5%a4%ab%e5%9b%bd%e5%ae%b6%e5%85%ac%e5%9b%ad&form=hpcapt&filters=HpDate:\"20261220_1600\"",
+  "imageUrls": {
+    "landscape": {
+      "highDef": "/th?id=OHR.BNPsunrise_ZH-CN2905271043_1920x1080.jpg",
+      "ultraHighDef": "/th?id=OHR.BNPsunrise_ZH-CN2905271043_UHD.jpg",
+      "wallpaper": "/th?id=OHR.BNPsunrise_ZH-CN2905271043_1920x1200.jpg"
+    },
+    "portrait": {
+      "highDef": "/th?id=OHR.BNPsunrise_ZH-CN2905271043_768x1366.jpg",
+      "ultraHighDef": "/th?id=OHR.BNPsunrise_ZH-CN2905271043_1080x1920.jpg",
+      "wallpaper": "/th?id=OHR.BNPsunrise_ZH-CN2905271043_1080x1920_logo.jpg"
+    }
+  },
+  "descriptionPara2": "",
+  "descriptionPara3": "",
+  "isoDate": "20261221",
+  "headline": "班夫的美景",
+  "quickFact": "通往梦莲湖的道路全年禁止私家车通行；游客可搭乘加拿大公园管理局接驳车或持牌运营商的车辆。",
+  "triviaId": "HPQuiz_20261221_BNPsunrise",
+  "triviaData": {
+    "question": "班夫国家公园的梦莲湖位于哪个国家？",
+    "options": [
+      {
+        "text": "瑞士",
+        "url": "/search?q=%E5%8A%A0%E6%8B%BF%E5%A4%A7&filters=mgzv3configlist%3A%22BingQA_Quiz_layout%22+IsConversation%3A%22True%22+btrequestsource%3A%22homepage%22+WQOskey%3A%22HPQuiz_20261221_BNPsunrise%22+WQId%3A%221%22+WQQI%3A%220%22+WQCI%3A%220%22+UserChoices%3A%220%22+ShowTimesTaskPaneTrigger%3A%22false%22+WQSCORE%3A%220%22&FORM=HPQUIZ",
+        "bullet": "A"
+      },
+      {
+        "text": "美国",
+        "url": "/search?q=%E5%8A%A0%E6%8B%BF%E5%A4%A7&filters=mgzv3configlist%3A%22BingQA_Quiz_layout%22+IsConversation%3A%22True%22+btrequestsource%3A%22homepage%22+WQOskey%3A%22HPQuiz_20261221_BNPsunrise%22+WQId%3A%221%22+WQQI%3A%220%22+WQCI%3A%221%22+UserChoices%3A%221%22+ShowTimesTaskPaneTrigger%3A%22false%22+WQSCORE%3A%220%22&FORM=HPQUIZ",
+        "bullet": "B"
+      },
+      {
+        "text": "加拿大",
+        "url": "/search?q=%E5%8A%A0%E6%8B%BF%E5%A4%A7&filters=mgzv3configlist%3A%22BingQA_Quiz_layout%22+IsConversation%3A%22True%22+btrequestsource%3A%22homepage%22+WQOskey%3A%22HPQuiz_20261221_BNPsunrise%22+WQId%3A%221%22+WQQI%3A%220%22+WQCI%3A%222%22+UserChoices%3A%222%22+ShowTimesTaskPaneTrigger%3A%22false%22+WQSCORE%3A%221%22&FORM=HPQUIZ",
+        "bullet": "C"
+      }
+    ]
+  }
+}
