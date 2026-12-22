@@ -1,0 +1,46 @@
+{
+  "caption": "穹顶餐厅，爱丁堡，苏格兰",
+  "title": "穹顶餐厅，爱丁堡，苏格兰",
+  "description": "成千上万盏闪烁的彩灯盘绕在爱丁堡穹顶餐厅高耸的立柱上，将其庄严的外立面装点成今天图片中所见的节日奇观。这座地标建筑曾是银行总部，还拥有镀金栏杆、拱形天花板和中央穹顶，其设计让人联想到繁忙都市中的一座古希腊神庙。如今，这座历史建筑已转型为餐饮场所，成为以精美节日布置闻名的人气餐厅和酒吧“穹顶”。每年，成千上万盏彩灯、花环和装饰品都会将这座宏伟建筑变成苏格兰首府最独具特色的节日景点之一。本季的装饰将展出至1月10日。",
+  "copyright": "© Chris Mitchell Photography/Getty Images",
+  "date": "2026 12月 23",
+  "clickUrl": "/search?q=%e7%a9%b9%e9%a1%b6+%e7%88%b1%e4%b8%81%e5%a0%a1+%e5%9c%a3%e8%af%9e%e8%8a%82&form=hpcapt&filters=HpDate:\"20261222_1600\"",
+  "imageUrls": {
+    "landscape": {
+      "highDef": "/th?id=OHR.EdinburghHoliday_ZH-CN6209444620_1920x1080.jpg",
+      "ultraHighDef": "/th?id=OHR.EdinburghHoliday_ZH-CN6209444620_UHD.jpg",
+      "wallpaper": "/th?id=OHR.EdinburghHoliday_ZH-CN6209444620_1920x1200.jpg"
+    },
+    "portrait": {
+      "highDef": "/th?id=OHR.EdinburghHoliday_ZH-CN6209444620_768x1366.jpg",
+      "ultraHighDef": "/th?id=OHR.EdinburghHoliday_ZH-CN6209444620_1080x1920.jpg",
+      "wallpaper": "/th?id=OHR.EdinburghHoliday_ZH-CN6209444620_1080x1920_logo.jpg"
+    }
+  },
+  "descriptionPara2": "",
+  "descriptionPara3": "",
+  "isoDate": "20261223",
+  "headline": "披上璀璨灯饰",
+  "quickFact": "爱丁堡穹顶于1996年在乔治街14号开业；该址曾是医师会馆和苏格兰商业银行所在地。",
+  "triviaId": "HPQuiz_20261223_EdinburghHoliday",
+  "triviaData": {
+    "question": "穹顶餐厅位于苏格兰哪座城市？",
+    "options": [
+      {
+        "text": "阿伯丁",
+        "url": "/search?q=%E7%88%B1%E4%B8%81%E5%A0%A1&filters=mgzv3configlist%3A%22BingQA_Quiz_layout%22+IsConversation%3A%22True%22+btrequestsource%3A%22homepage%22+WQOskey%3A%22HPQuiz_20261223_EdinburghHoliday%22+WQId%3A%221%22+WQQI%3A%220%22+WQCI%3A%220%22+UserChoices%3A%220%22+ShowTimesTaskPaneTrigger%3A%22false%22+WQSCORE%3A%220%22&FORM=HPQUIZ",
+        "bullet": "A"
+      },
+      {
+        "text": "格拉斯哥",
+        "url": "/search?q=%E7%88%B1%E4%B8%81%E5%A0%A1&filters=mgzv3configlist%3A%22BingQA_Quiz_layout%22+IsConversation%3A%22True%22+btrequestsource%3A%22homepage%22+WQOskey%3A%22HPQuiz_20261223_EdinburghHoliday%22+WQId%3A%221%22+WQQI%3A%220%22+WQCI%3A%221%22+UserChoices%3A%221%22+ShowTimesTaskPaneTrigger%3A%22false%22+WQSCORE%3A%220%22&FORM=HPQUIZ",
+        "bullet": "B"
+      },
+      {
+        "text": "爱丁堡",
+        "url": "/search?q=%E7%88%B1%E4%B8%81%E5%A0%A1&filters=mgzv3configlist%3A%22BingQA_Quiz_layout%22+IsConversation%3A%22True%22+btrequestsource%3A%22homepage%22+WQOskey%3A%22HPQuiz_20261223_EdinburghHoliday%22+WQId%3A%221%22+WQQI%3A%220%22+WQCI%3A%222%22+UserChoices%3A%222%22+ShowTimesTaskPaneTrigger%3A%22false%22+WQSCORE%3A%221%22&FORM=HPQUIZ",
+        "bullet": "C"
+      }
+    ]
+  }
+}
