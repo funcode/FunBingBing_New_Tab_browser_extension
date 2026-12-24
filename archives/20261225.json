@@ -1,0 +1,46 @@
+{
+  "caption": "圣诞节",
+  "title": "冬日里的驯鹿，拉普兰大区，芬兰",
+  "description": "这只小驯鹿从芬兰拉普兰大区的树林里探出头来，走在结冰的地面上也毫不费力。",
+  "copyright": "© Oliver Borchert/Shutterstock",
+  "date": "2026 12月 25",
+  "clickUrl": "/search?q=%e5%9c%a3%e8%af%9e%e8%8a%82&form=hpcapt&filters=HpDate:\"20261224_1600\"",
+  "imageUrls": {
+    "landscape": {
+      "highDef": "/th?id=OHR.LittleReindeer_ZH-CN2132257653_1920x1080.jpg",
+      "ultraHighDef": "/th?id=OHR.LittleReindeer_ZH-CN2132257653_UHD.jpg",
+      "wallpaper": "/th?id=OHR.LittleReindeer_ZH-CN2132257653_1920x1200.jpg"
+    },
+    "portrait": {
+      "highDef": "/th?id=OHR.LittleReindeer_ZH-CN2132257653_768x1366.jpg",
+      "ultraHighDef": "/th?id=OHR.LittleReindeer_ZH-CN2132257653_1080x1920.jpg",
+      "wallpaper": "/th?id=OHR.LittleReindeer_ZH-CN2132257653_1080x1920_logo.jpg"
+    }
+  },
+  "descriptionPara2": "在北极地区，驯鹿（在北美洲也称 caribou）早已适应了大雪、严寒和昏暗的白昼。它们的眼睛极为敏锐，皮毛厚实，宽大而锋利的蹄子既能刨雪，又能在冰面上抓牢。原住民萨米人很早就开始放牧驯鹿，让它们拉雪橇运送人员和货物。",
+  "descriptionPara3": "所以，要想象驯鹿载着圣诞老人飞过夜空，或许并不难。克莱门特·克拉克·摩尔就在他于1823年发表的诗作《圣诞前夜》中描绘了这一幕。早在那之前，人们就把驯鹿与雪地和雪橇联系在一起；古北欧传统中关于会飞的动物的传说，也可能促成了这个故事。这首诗让驯鹿成了圣诞老人雪橇的固定搭档，也成了节日传统的标志。今天如果你也过圣诞节，祝你节日快乐！",
+  "isoDate": "20261225",
+  "headline": "节日快乐！",
+  "quickFact": "驯鹿是鹿科中唯一雌雄通常都长角的动物，不过成年雌鹿的角比成年雄鹿的小。",
+  "triviaId": "HPQuiz_20261225_LittleReindeer",
+  "triviaData": {
+    "question": "哪个地区以驯鹿牧业闻名？",
+    "options": [
+      {
+        "text": "拉普兰",
+        "url": "/search?q=%E6%8B%89%E6%99%AE%E5%85%B0&filters=mgzv3configlist%3A%22BingQA_Quiz_layout%22+IsConversation%3A%22True%22+btrequestsource%3A%22homepage%22+WQOskey%3A%22HPQuiz_20261225_LittleReindeer%22+WQId%3A%221%22+WQQI%3A%220%22+WQCI%3A%220%22+UserChoices%3A%220%22+ShowTimesTaskPaneTrigger%3A%22false%22+WQSCORE%3A%221%22&FORM=HPQUIZ",
+        "bullet": "A"
+      },
+      {
+        "text": "格陵兰",
+        "url": "/search?q=%E6%8B%89%E6%99%AE%E5%85%B0&filters=mgzv3configlist%3A%22BingQA_Quiz_layout%22+IsConversation%3A%22True%22+btrequestsource%3A%22homepage%22+WQOskey%3A%22HPQuiz_20261225_LittleReindeer%22+WQId%3A%221%22+WQQI%3A%220%22+WQCI%3A%221%22+UserChoices%3A%221%22+ShowTimesTaskPaneTrigger%3A%22false%22+WQSCORE%3A%220%22&FORM=HPQUIZ",
+        "bullet": "B"
+      },
+      {
+        "text": "西伯利亚",
+        "url": "/search?q=%E6%8B%89%E6%99%AE%E5%85%B0&filters=mgzv3configlist%3A%22BingQA_Quiz_layout%22+IsConversation%3A%22True%22+btrequestsource%3A%22homepage%22+WQOskey%3A%22HPQuiz_20261225_LittleReindeer%22+WQId%3A%221%22+WQQI%3A%220%22+WQCI%3A%222%22+UserChoices%3A%222%22+ShowTimesTaskPaneTrigger%3A%22false%22+WQSCORE%3A%220%22&FORM=HPQUIZ",
+        "bullet": "C"
+      }
+    ]
+  }
+}
