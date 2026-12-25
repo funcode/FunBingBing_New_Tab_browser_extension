@@ -237,6 +237,12 @@
     "op_wallpaper_desktop_source_hint": {
         "message": "桌面直接使用下载的文件。移动或删除该文件可能影响桌面壁纸。助手接收已保存的文件后，即可关闭新标签页。请在保存期间保持标签页打开，并在壁纸设置完成前保持浏览器运行。"
     },
+    "op_wallpaper_check_success": {
+        "message": "检查通过。"
+    },
+    "op_wallpaper_check_failure": {
+        "message": "检查失败，请查看上方提示。"
+    },
     "op_wallpaper_desktop_checking": {
         "message": "正在检查桌面壁纸辅助程序…"
     },
@@ -254,6 +260,9 @@
     },
     "op_wallpaper_desktop_check_failed": {
         "message": "无法验证辅助程序。请检查安装情况，然后选择“重新检查”。"
+    },
+    "op_wallpaper_desktop_connection_failed": {
+        "message": "无法连接到桌面壁纸辅助程序。请按下方指南安装并注册辅助程序，然后点击“重新检查”。"
     },
     "op_wallpaper_desktop_unavailable": {
         "message": "安装并验证兼容的辅助程序后，即可设置桌面壁纸。图片下载功能可独立使用。"

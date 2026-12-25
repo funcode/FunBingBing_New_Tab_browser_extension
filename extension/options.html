@@ -14,6 +14,10 @@
       .mui-tabs__pane {
         padding: 20px;
       }
+      #desktop-wallpaper-setup-status[data-state="unavailable"] {
+        color: #b3261e;
+        font-weight: bold;
+      }
       #desktop-wallpaper-cancel-check[hidden] {
         display: none;
       }
@@ -124,6 +128,7 @@
       </p>
       <button type="button" id="desktop-wallpaper-check-again" class="mui-btn" disabled></button>
       <button type="button" id="desktop-wallpaper-cancel-check" class="mui-btn" hidden></button>
+      <output id="desktop-wallpaper-check-result" aria-live="polite"></output>
       <p id="desktop-wallpaper-off-hint"></p>
       <p id="desktop-wallpaper-source-hint"></p>
       <div class="mui-textfield">

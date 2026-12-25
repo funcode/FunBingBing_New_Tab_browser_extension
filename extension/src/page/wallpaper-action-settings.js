@@ -4,7 +4,7 @@ import { createTransientFeedback } from './transient-feedback.js';
 const STATUS_MESSAGES = {
   checking: 'op_wallpaper_desktop_checking',
   denied: 'op_wallpaper_desktop_permission_required',
-  unavailable: 'op_wallpaper_desktop_unavailable',
+  unavailable: 'op_wallpaper_desktop_connection_failed',
   incompatible: 'op_wallpaper_desktop_incompatible',
   timeout: 'op_wallpaper_desktop_timeout',
   failed: 'op_wallpaper_desktop_check_failed'
@@ -19,6 +19,7 @@ export function mountWallpaperActionSettings({ document, window, chrome, readSet
   const folder = document.getElementById('wallpaper-download-folder');
   const error = document.getElementById('wallpaper-download-folder-error');
   let checkStatus = 'idle';
+  const result = document.getElementById('desktop-wallpaper-check-result');
   let statusRevision = 0;
   let intentRevision = 0;
   const feedback = createTransientFeedback(window, text => {
@@ -44,8 +45,15 @@ export function mountWallpaperActionSettings({ document, window, chrome, readSet
   }
   function showCheckStatus(nextStatus) {
     statusRevision++;
+    const wasChecking = checkStatus === 'checking';
     checkStatus = nextStatus;
     status.dataset.state = nextStatus;
+    if (wasChecking && nextStatus !== 'checking' && (nextStatus === 'verified' || STATUS_MESSAGES[nextStatus])) {
+      const key = nextStatus === 'verified' ? 'op_wallpaper_check_success' : 'op_wallpaper_check_failure';
+      result.textContent = chrome.i18n.getMessage(key);
+    } else {
+      result.textContent = '';
+    }
     refreshSwitches();
   }
   function sendIntent(type) {

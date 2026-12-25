@@ -237,6 +237,12 @@
     "op_wallpaper_desktop_source_hint": {
         "message": "The desktop uses the downloaded file directly. Moving or deleting the file may affect your wallpaper. Once the helper accepts the saved file, you can close the new tab. Keep the tab open while saving and keep the browser open until the change finishes."
     },
+    "op_wallpaper_check_success": {
+        "message": "Check passed."
+    },
+    "op_wallpaper_check_failure": {
+        "message": "Check failed. See the message above."
+    },
     "op_wallpaper_desktop_checking": {
         "message": "Checking the desktop wallpaper helper…"
     },
@@ -254,6 +260,9 @@
     },
     "op_wallpaper_desktop_check_failed": {
         "message": "Could not verify the helper. Check the installation and choose Check again."
+    },
+    "op_wallpaper_desktop_connection_failed": {
+        "message": "Could not connect to the desktop wallpaper helper. Follow the guide below to install and register it, then select “Check again”."
     },
     "op_wallpaper_desktop_unavailable": {
         "message": "Desktop integration is unavailable until a compatible helper has been installed and verified. Image downloading works independently."

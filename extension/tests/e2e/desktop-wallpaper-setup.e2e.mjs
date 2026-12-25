@@ -67,6 +67,14 @@ test('Setup explains permission denial and passive discovery never requests acce
     assert.equal(await desktop(page).isChecked(), false);
     assert.equal(await h.readLocal(hint), false);
     assert.equal(await worker.evaluate(() => globalThis.permissionRequests), 1);
+    const result = page.locator('#desktop-wallpaper-check-result');
+    for (const attempt of [2, 3]) {
+      await recheck(page).click();
+      await h.eventually(async () => await worker.evaluate(() => globalThis.permissionRequests) === attempt);
+      await state(page, 'denied');
+      assert.ok(await result.isVisible());
+      assert.doesNotMatch(await result.innerText(), /\d/);
+    }
     assert.equal(await worker.evaluate(() => globalThis.hostChecks.length), 0);
     assert.equal(await page.evaluate(permission => chrome.permissions.contains(permission), permission), false);
   } finally {
@@ -85,6 +93,8 @@ test('Setup and new tabs follow verified availability through checks, Off, and b
     const currentWorker = await h.worker();
     await controlHost(currentWorker);
     const first = await setup();
+    const status = first.locator('#desktop-wallpaper-setup-status');
+    const initialMessage = await status.innerText();
     const second = await setup();
     const lateSetup = await h.context.newPage();
     await lateSetup.addInitScript(() => {
@@ -145,10 +155,13 @@ test('Setup and new tabs follow verified availability through checks, Off, and b
     await state(first, 'incompatible');
     assert.equal(await desktop(first).isChecked(), false);
 
-    await recheck(first).click();
+    await desktop(first).click();
     await h.eventually(() => currentWorker.evaluate(() => globalThis.hostChecks.length === 4));
     await currentWorker.evaluate(() => globalThis.hostChecks[3].exit());
     await state(first, 'unavailable');
+    assert.notEqual(await status.innerText(), initialMessage);
+    assert.ok((await status.innerText()).includes((await recheck(first).textContent()).trim()));
+    assert.equal(await desktop(first).isChecked(), false);
     assert.equal(await h.readLocal(hint), false);
 
     await recheck(first).click();
