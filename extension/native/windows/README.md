@@ -8,11 +8,13 @@ $helper = powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\native\windo
 node .\tests\manual\windows-wallpaper-host.mjs $helper
 ```
 
-To check result handling without changing the desktop, run the controlled display checks in Windows PowerShell. They exercise Fill already being set, a Fill error, a display error, disconnected monitors, and a closed connection before acceptance.
+Run the controlled display checks from PowerShell 7 or Windows PowerShell. The command starts Windows PowerShell explicitly because the assembly references target .NET Framework. The checks cover Fill already being set, a Fill error, a display error, disconnected monitors, and a closed connection before acceptance without changing the desktop.
 
 ```powershell
-Add-Type -Path .\native\windows\WallpaperHost.cs, .\native\windows\WallpaperHostChecks.cs -ReferencedAssemblies System.Drawing.dll, System.Core.dll
-[WallpaperHostChecks]::Run($output)
+powershell.exe -NoProfile -Command '
+    Add-Type -ErrorAction Stop -Path .\native\windows\WallpaperHost.cs, .\native\windows\WallpaperHostChecks.cs -ReferencedAssemblies System.Drawing.dll, System.Core.dll
+    [WallpaperHostChecks]::Run($env:TEMP)
+'
 ```
 
 To exercise Setup in Chromium with a disposable profile, run `node .\tests\manual\windows-wallpaper-setup.mjs`. The test seeds native messaging permission, restores the production manifest, and records the real helper and silent host process results in `output/native-acceptance/wallpaper-setup.json`.
