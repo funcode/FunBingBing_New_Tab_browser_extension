@@ -128,6 +128,14 @@
     margin-top: 8px;
 }
 
+#quote-source:has(+ #quote-caption:empty) {
+    margin-bottom: 0;
+}
+
+#quote-caption:empty {
+    display: none;
+}
+
 #quote-caption {
     color: inherit;
     font-size: var(--panel-font-size);
