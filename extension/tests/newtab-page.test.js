@@ -561,6 +561,24 @@ describe('new tab page scripts', () => {
       { type: 'syncQuotesForImages', date: TARGET, token: 'lease-token', quote: null });
   });
 
+  it("reads the description from Bing's separate author card when the footer only has the source", async () => {
+    const caption = '《卓别林自传》是2010年国际文化出版公司出版的图书。';
+    const page = await openNewTab({
+      local: { [CATALOG_KEY]: catalog() },
+      quotes: message => (message.type === 'requestQuoteLease'
+        ? { granted: true, date: TARGET, token: 'lease-token', scrape: true }
+        : { ok: true, updatedDates: [] }),
+      quotePage: {
+        '.qotd_quote': { textContent: '你单是热爱戏剧还不够，你还需要热爱和相信你自己。', getAttribute: () => null },
+        '.qotd_author a': { textContent: '《卓别林自传》', closest: () => ({ getAttribute: () => '/search' }) },
+        '.qotdAuthorCardDescription': { textContent: caption }
+      }
+    });
+
+    await page.settled(() => page.messages.some(message => message.type === 'syncQuotesForImages'));
+    assert.strictEqual(page.messages.find(message => message.type === 'syncQuotesForImages').quote.caption, caption);
+  });
+
   it("submits a scraped quote without a caption element with an empty caption", async () => {
     const author = { textContent: 'Author', closest: () => ({ getAttribute: () => '/search?q=Author' }) };
     const page = await openNewTab({

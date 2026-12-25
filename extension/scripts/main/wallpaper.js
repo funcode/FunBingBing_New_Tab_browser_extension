@@ -363,12 +363,12 @@ function getQuoteForImage(image, quoteCache = getCachedQuotesFromState()) {
 			: null;
 		const authorHref = authorLink ? authorLink.getAttribute('href') || '' : '';
 
-		const captionElement = selectFirst(doc, [
-			'#bt_qotdText .bt_authorCaption',
-			'.qotd_desc',
-			'.qotd_footer .qotd_desc'
-		]);
-		const caption = captionElement ? captionElement.textContent.trim() : null;
+		const description = selectFirst(doc, ['.qotd_footer .qotd_desc', '.qotd_desc']);
+		const caption = description?.textContent.trim()
+			|| description?.getAttribute('aria-label')?.trim()
+			|| doc.querySelector('.qotdAuthorCardDescription')?.textContent.trim()
+			|| doc.querySelector('#bt_qotdText .bt_authorCaption')?.textContent.trim()
+			|| null;
 
 		return { text, author, authorHref, caption };
 	}

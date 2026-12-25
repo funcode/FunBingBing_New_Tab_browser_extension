@@ -8,7 +8,7 @@ import { after, before, describe, it } from 'node:test';
 import assert from 'node:assert';
 import {
   ANY_METADATA_REQUEST, BING_QUOTE_PAGE, BOOT_PREVIEW, CATALOG_KEY, COMMITTED_AT, DAY, GRADIENT, MIGRATION_KEY,
-  QUOTE_STATE_KEY, backgroundCount, displayStateWhen, eventually, finalHd, serveImages, writeSync, backgroundImages, backgroundKinds, browserTargets, cacheImages, cachedDataUrl,
+  QUOTE_LEASE_KEY, QUOTE_STATE_KEY, backgroundCount, displayStateWhen, eventually, finalHd, serveImages, writeSync, backgroundImages, backgroundKinds, browserTargets, cacheImages, cachedDataUrl,
   cachedUrls, catalogOf, closeTarget, computedBackground, context, day, decodeIsHeld, finish, final,
   headline, headlineIs, holdNextDecode, identityOf, inlineBackground, launch, migrationPhase, next, openIncognitoNewTab,
   openNewTab, preview, previous, readDisplayState, readLocal, releaseDecode, seed, showsFinal, snapshotOf, start,
@@ -420,6 +420,40 @@ describe('new tab page in the loaded extension', () => {
     } finally {
       await page?.close();
       await context.setOffline(false);
+    }
+  });
+
+  it('retries a cached blank caption on hover after a startup lease expires', async () => {
+    await seed({
+      days: [A], displayState: snapshotOf(A, BOOT_PREVIEW), cached: [final(A), preview(A)],
+      local: {
+        [QUOTE_LEASE_KEY]: { date: A.date, token: 'busy', leaseUntil: Date.now() + 60000, retries: {} },
+        [QUOTE_STATE_KEY]: { quotes: { [A.date]: { text: 'Example quote', source: '《卓别林自传》', caption: '' } } }
+      }
+    });
+    const caption = '《卓别林自传》是2010年国际文化出版公司出版的图书。';
+    await context.route(BING_QUOTE_PAGE, route => route.fulfill({
+      contentType: 'text/html; charset=utf-8',
+      body: `<div class="qotd_quote">Example quote</div>
+        <div id="bt_qotdText"><span class="bt_authorCaption"></span></div>
+        <div class="qotd_footer">
+          <div class="qotd_author"><a href="/search">《卓别林自传》</a></div>
+          <div class="qotd_desc" aria-label="${caption}">${caption}</div>
+        </div>`
+    }));
+    try {
+      const page = await openNewTab();
+      await page.waitForFunction(() => document.getElementById('quote-text').textContent === '“Example quote”');
+      await showsFinal(page);
+      assert.strictEqual(await page.textContent('#quote-caption'), '');
+      await page.evaluate(key => chrome.storage.local.remove(key), QUOTE_LEASE_KEY);
+      await page.locator('.quote-hotspot').hover();
+      await page.waitForSelector('.q-open #quote-caption', { state: 'visible', timeout: 5000 });
+      assert.strictEqual(await page.innerText('#quote-caption'), caption);
+      assert.ok(await page.isVisible('#quote-caption'));
+      await page.close();
+    } finally {
+      await context.unrouteAll({ behavior: 'ignoreErrors' });
     }
   });
 

@@ -40,11 +40,21 @@ const initQuoteInteractions = () => {
     const OPEN_DELAY = 120; // ms
     const CLOSE_DELAY = 160; // ms (longer to allow moving into popup)
 
+    function showPopup() {
+        quote.classList.add('q-open');
+        const caption = document.getElementById('quote-caption');
+        if (caption.textContent.trim() || wallpaperInitializationIsDeferred()) return;
+
+        refreshCurrentQuoteFromStorage().then(() => {
+            if (!caption.textContent.trim()) return syncQuotes();
+        }).catch(err => console.error('Failed to refresh quote caption:', err));
+    }
+
     function open() {
         if (closeTimer) { clearTimeout(closeTimer); closeTimer = null; }
         if (quote.classList.contains('q-open')) return;
         openTimer = setTimeout(() => {
-            quote.classList.add('q-open');
+            showPopup();
         }, OPEN_DELAY);
     }
 
@@ -67,7 +77,7 @@ const initQuoteInteractions = () => {
         if (quote.classList.contains('q-open')) {
             quote.classList.remove('q-open');
         } else {
-            quote.classList.add('q-open');
+            showPopup();
         }
     }, { passive: false });
 
