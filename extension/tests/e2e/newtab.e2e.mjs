@@ -416,7 +416,7 @@ describe('new tab page in the loaded extension', () => {
       await context.setOffline(false);
       await page.waitForFunction(() => document.documentElement.dataset.networkStatus === 'online');
       await showsFinal(page);
-      assert.strictEqual((await readDisplayState(page)).url, A.urls.highDef);
+      await displayStateWhen(page, snapshot => snapshot?.url === A.urls.highDef);
     } finally {
       await page?.close();
       await context.setOffline(false);
