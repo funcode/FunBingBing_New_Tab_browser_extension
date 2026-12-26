@@ -1,19 +1,8 @@
 import { buildCanonicalUrls } from '../helpers/image.js';
 import { isUhdEnabled } from '../helpers/display-state.js';
 import { saveCapturedImage } from '../helpers/wallpaper-download.js';
+import { DESKTOP_RESULT_MESSAGES } from '../helpers/desktop-wallpaper-results.js';
 import { createTransientFeedback } from './transient-feedback.js';
-
-const DESKTOP_RESULT_MESSAGES = {
-  applied: 'wallpaper_desktop_applied',
-  partial: 'wallpaper_desktop_partial',
-  failed: 'wallpaper_desktop_apply_failed',
-  'file-error': 'wallpaper_desktop_file_error',
-  unconfirmed: 'wallpaper_desktop_unconfirmed',
-  'save-unconfirmed': 'wallpaper_save_unconfirmed',
-  denied: 'wallpaper_desktop_setup_required',
-  unavailable: 'wallpaper_desktop_setup_required',
-  incompatible: 'wallpaper_desktop_setup_required'
-};
 
 export function captureVisibleFinal(visible, uhdSetting, offline) {
   if (!visible || offline) return null;

@@ -243,6 +243,12 @@
     "op_wallpaper_check_failure": {
         "message": "检查失败，请查看上方提示。"
     },
+    "op_wallpaper_desktop_notifications": {
+        "message": "接收桌面壁纸设置结果通知"
+    },
+    "op_wallpaper_desktop_notifications_hint": {
+        "message": "允许发送系统通知后，即使关闭标签页，也能收到设置结果。不允许通知仍可设置桌面壁纸。"
+    },
     "op_wallpaper_desktop_checking": {
         "message": "正在检查桌面壁纸辅助程序…"
     },

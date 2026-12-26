@@ -1,4 +1,5 @@
 import { parseWallpaperDownloadFolder } from '../helpers/wallpaper-download.js';
+import { NOTIFICATION_PERMISSION } from '../helpers/desktop-wallpaper-results.js';
 import { createTransientFeedback } from './transient-feedback.js';
 
 const STATUS_MESSAGES = {
@@ -13,6 +14,7 @@ const STATUS_MESSAGES = {
 export function mountWallpaperActionSettings({ document, window, chrome, readSetting, writeSetting, desktopAvailability }) {
   const download = document.getElementById('enable-image-download-checkbox');
   const desktop = document.getElementById('enable-desktop-wallpaper-checkbox');
+  const notifications = document.getElementById('desktop-wallpaper-notifications');
   const status = document.getElementById('desktop-wallpaper-setup-status');
   const checkAgain = document.getElementById('desktop-wallpaper-check-again');
   const cancelCheck = document.getElementById('desktop-wallpaper-cancel-check');
@@ -86,6 +88,30 @@ export function mountWallpaperActionSettings({ document, window, chrome, readSet
   });
   listen(checkAgain, 'click', () => sendIntent('checkDesktopWallpaper'));
   listen(cancelCheck, 'click', () => sendIntent('disableDesktopWallpaper'));
+  if (window.top === window) {
+    let notificationRevision = 0;
+    async function refreshNotifications() {
+      const revision = ++notificationRevision;
+      const granted = await chrome.permissions.contains(NOTIFICATION_PERMISSION).catch(() => false);
+      if (revision !== notificationRevision) return;
+      notifications.checked = granted;
+      notifications.disabled = false;
+    }
+    const changedPermission = change => {
+      if (change.permissions?.includes('notifications')) void refreshNotifications();
+    };
+    for (const event of [chrome.permissions.onAdded, chrome.permissions.onRemoved]) {
+      event.addListener(changedPermission);
+      cleanup.push(() => event.removeListener(changedPermission));
+    }
+    listen(notifications, 'change', () => {
+      notifications.disabled = true;
+      const change = notifications.checked ? chrome.permissions.request(NOTIFICATION_PERMISSION)
+        : chrome.permissions.remove(NOTIFICATION_PERMISSION);
+      change.then(refreshNotifications, refreshNotifications);
+    });
+    void refreshNotifications();
+  }
   listen(folder, 'mouseenter', () => feedback.show());
   listen(folder, 'focus', () => feedback.show());
   listen(folder, 'input', clearFolderError);

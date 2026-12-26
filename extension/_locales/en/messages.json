@@ -243,6 +243,12 @@
     "op_wallpaper_check_failure": {
         "message": "Check failed. See the message above."
     },
+    "op_wallpaper_desktop_notifications": {
+        "message": "Notify me about desktop wallpaper changes"
+    },
+    "op_wallpaper_desktop_notifications_hint": {
+        "message": "Allow system notifications to get the result even after you close the tab. You can still set your wallpaper without notifications."
+    },
     "op_wallpaper_desktop_checking": {
         "message": "Checking the desktop wallpaper helper…"
     },

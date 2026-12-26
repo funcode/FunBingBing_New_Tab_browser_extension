@@ -35,7 +35,8 @@
   "optional_permissions": [
     "topSites",
     "downloads",
-    "nativeMessaging"
+    "nativeMessaging",
+    "notifications"
   ],
   "host_permissions": [
     "https://*.bing.com/",

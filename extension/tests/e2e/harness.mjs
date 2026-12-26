@@ -171,7 +171,7 @@ export async function launch() {
  * migration verify. With `network`, requests reach the real Bing.
  */
 export async function start({ network = false, downloads = false, nativeDownloads = false,
-  nativeMessaging = false, headed: showBrowser = nativeDownloads } = {}) {
+  nativeMessaging = false, notifications = false, headed: showBrowser = nativeDownloads } = {}) {
   assert.ok(!downloads || !nativeDownloads, 'choose one download fixture');
   realNetwork = network;
   browserDownloads = downloads || nativeDownloads;
@@ -180,7 +180,8 @@ export async function start({ network = false, downloads = false, nativeDownload
   loadedExtension = EXTENSION;
   const fixturePermissions = [
     ...(downloads ? ['downloads'] : []),
-    ...(nativeMessaging ? ['nativeMessaging'] : [])
+    ...(nativeMessaging ? ['nativeMessaging'] : []),
+    ...(notifications ? ['notifications'] : [])
   ];
   if (fixturePermissions.length) {
     // This headless Playwright fixture cannot accept Chrome's native extension permission prompt.

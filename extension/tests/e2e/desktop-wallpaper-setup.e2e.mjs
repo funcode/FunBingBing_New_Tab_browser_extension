@@ -273,6 +273,7 @@ test('Setup embedded by a website cannot launch a native verification', async ()
     await frame.locator('#nav-wallpaper').click();
     await frame.locator('#desktop-wallpaper-check-again').click();
     await frame.locator('#desktop-wallpaper-setup-status[data-state="failed"]').waitFor();
+    assert.equal(await frame.locator('#desktop-wallpaper-notifications').isDisabled(), true);
     assert.equal(await worker.evaluate(() => globalThis.hostChecks.length), 0);
     assert.equal(await h.readLocal(hint), undefined);
   } finally {

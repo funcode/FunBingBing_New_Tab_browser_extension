@@ -3,7 +3,18 @@ import {
   NATIVE_WALLPAPER_PERMISSION, changesNativeWallpaperPermission
 } from '../helpers/desktop-wallpaper-availability.js';
 import { isAbsoluteDownloadFilename } from '../helpers/wallpaper-download.js';
+import { DESKTOP_RESULT_MESSAGES, NOTIFICATION_PERMISSION } from '../helpers/desktop-wallpaper-results.js';
 import { applyWallpaperWithHelper, verifyWallpaperHelper } from './native-wallpaper.js';
+
+async function notifyDesktopResult(chrome, result) {
+  if (!await chrome.permissions.contains(NOTIFICATION_PERMISSION)) return;
+  await chrome.notifications.create({
+    type: 'basic',
+    iconUrl: chrome.runtime.getURL('128_icon.png'),
+    title: chrome.i18n.getMessage('extension_name'),
+    message: chrome.i18n.getMessage(DESKTOP_RESULT_MESSAGES[result])
+  });
+}
 
 export function registerDesktopWallpaperSetup(chrome) {
   const { permissions, runtime, storage } = chrome;
@@ -107,7 +118,10 @@ export function registerDesktopWallpaperSetup(chrome) {
   runtime.onMessage.addListener((message, sender, respond) => {
     if (message?.type === 'applyDesktopWallpaper') {
       if (sender.url !== newTabUrl || sender.id !== runtime.id || sender.frameId !== 0 || !sender.tab) return;
-      apply(message).then(respond, () => respond('unconfirmed'));
+      apply(message).catch(() => 'unconfirmed').then(result => {
+        if (result !== 'save-unconfirmed') void notifyDesktopResult(chrome, result).catch(() => {});
+        respond(result);
+      });
       return true;
     }
     if (sender.url !== optionsUrl || sender.frameId !== 0) return;

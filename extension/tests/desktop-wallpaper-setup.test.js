@@ -27,8 +27,9 @@ function event() {
   };
 }
 
-function fixture({ hint, request = async () => true, write = async () => {}, download = completedDownload } = {}) {
-  const state = { hint, offPending: false, statuses: [], ports: [], permissionsRequested: 0 };
+function fixture({ hint, request = async () => true, write = async () => {}, download = completedDownload,
+  notifications = false, deliver = async () => {} } = {}) {
+  const state = { hint, offPending: false, statuses: [], ports: [], permissionsRequested: 0, notifications: [] };
   const onRemoved = event();
   const onMessage = event();
   const runtime = {
@@ -49,9 +50,11 @@ function fixture({ hint, request = async () => true, write = async () => {}, dow
   };
   registerDesktopWallpaperSetup({
     runtime,
+    i18n: { getMessage: key => key },
+    notifications: { create(options) { state.notifications.push(options); return deliver(); } },
     downloads: { search: async () => [await download] },
     permissions: {
-      contains: async () => true,
+      contains: async query => query.permissions.includes('notifications') ? notifications : true,
       request: () => { state.permissionsRequested++; return request(); },
       onRemoved
     },
@@ -180,10 +183,53 @@ test('application resolves the browser record and rejects other sources or incom
     { ...completedDownload, url: 'blob:chrome-extension://test/other' },
     { ...completedDownload, filename: 'relative.jpg' }
   ]) {
-    const f = fixture({ download });
+    const f = fixture({ download, notifications: true });
     assert.equal(await f.apply(), 'save-unconfirmed');
     assert.equal(f.ports.length, 0);
+    assert.deepEqual(f.notifications, []);
   }
+});
+
+test('inline success survives a delayed denial or failed notification permission check', async () => {
+  for (const checkFails of [false, true]) {
+    const permission = Promise.withResolvers();
+    const f = fixture({ hint: true, notifications: permission.promise });
+    const result = f.apply();
+    await settle();
+    f.ports[0].onMessage.emit(compatible);
+    f.ports[0].onMessage.emit({ type: 'accepted' });
+    f.ports[0].onMessage.emit({ type: 'result', status: 'applied' });
+    await settle();
+    assert.equal(await Promise.race([result, 'still pending']), 'applied');
+    if (checkFails) permission.reject(new Error('permission check failed'));
+    else permission.resolve(false);
+    await settle();
+    assert.deepEqual(f.notifications, []);
+    assert.equal(f.permissionsRequested, 0);
+    assert.equal(f.hint, true);
+  }
+});
+
+test('one late notification failure cannot hold the inline result or undo Off', async () => {
+  const pending = Promise.withResolvers();
+  const f = fixture({ hint: true, notifications: true, deliver: () => pending.promise });
+  const result = f.apply();
+  await settle();
+  const port = f.ports[0];
+  port.onMessage.emit(compatible);
+  port.onMessage.emit({ type: 'accepted' });
+  port.onMessage.emit({ type: 'result', status: 'partial' });
+  port.onMessage.emit({ type: 'result', status: 'applied' });
+  port.onDisconnect.emit();
+  await settle();
+  assert.equal(await Promise.race([result, 'still pending']), 'partial');
+  assert.deepEqual(f.notifications.map(item => item.message), ['wallpaper_desktop_partial']);
+  f.send('disableDesktopWallpaper');
+  await settle();
+  pending.reject(new Error('notification failed'));
+  await settle();
+  assert.equal(f.hint, false);
+  assert.deepEqual(f.statuses, ['idle', 'off']);
 });
 
 test('an old incompatible application cannot clear a newer successful recheck', async () => {

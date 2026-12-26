@@ -63,6 +63,8 @@ function i18n_wallpaper_tab() {
 	document.getElementById('desktop-wallpaper-cancel-check').textContent = i18n('op_wallpaper_desktop_cancel_check');
 	document.getElementById('desktop-wallpaper-off-hint').textContent = i18n('op_wallpaper_desktop_off_hint');
 	document.getElementById('desktop-wallpaper-source-hint').textContent = i18n('op_wallpaper_desktop_source_hint');
+	document.getElementById('desktop-wallpaper-notifications-label').textContent = i18n('op_wallpaper_desktop_notifications');
+	document.getElementById('desktop-wallpaper-notifications-hint').textContent = i18n('op_wallpaper_desktop_notifications_hint');
 	document.getElementById('wallpaper-download-folder-label').textContent = i18n('op_wallpaper_download_folder_label');
 	document.getElementById('wallpaper-download-folder').placeholder = i18n('op_wallpaper_download_folder_example');
 	document.getElementById('wallpaper-download-folder-hint').textContent = i18n('op_wallpaper_download_folder_hint');

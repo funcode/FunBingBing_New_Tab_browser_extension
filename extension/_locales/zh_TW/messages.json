@@ -242,6 +242,12 @@
     "op_wallpaper_check_failure": {
         "message": "檢查失敗，請查看上方提示。"
     },
+    "op_wallpaper_desktop_notifications": {
+        "message": "接收桌面桌布設定結果通知"
+    },
+    "op_wallpaper_desktop_notifications_hint": {
+        "message": "允許傳送系統通知後，即使關閉分頁，也能收到設定結果。不允許通知仍可設定桌面桌布。"
+    },
     "op_wallpaper_desktop_checking": {
         "message": "正在檢查桌面桌布輔助程式…"
     },

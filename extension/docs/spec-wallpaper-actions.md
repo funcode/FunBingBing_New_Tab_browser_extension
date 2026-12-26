@@ -161,8 +161,9 @@ Setup supplies an image-download switch, a verified desktop-integration switch, 
 
 ### Feedback and startup performance
 
-- Send system notifications for desktop success, partial failure, and failure when permitted. Keep progress and fallback feedback available in an open originating tab. Busy rejections use inline feedback.
-- Notification permission or OS presentation settings may prevent visible delivery. Notification creation or permission does not prove the user saw a banner, and notification failure does not change the desktop result.
+- In Setup, **Notify me about desktop wallpaper changes** requests the optional browser notifications permission. Turning it off removes that permission. The browser grant is the only preference. Declining it leaves desktop integration available.
+- After a confirmed save, the worker checks permission when the desktop operation finishes. If permitted, it requests one system notification for success, partial change, failure or an unconfirmed result, using the same localized message as the tab. Once the helper accepts the file, closing that tab leaves the worker in charge. Standalone downloads and save errors use inline feedback only.
+- An open tab shows progress and the result without waiting for notification delivery. Delivery never changes the result, saved file or helper availability. Browser and OS settings can suppress banners even if creation succeeds. Automated browser tests control delivery. Verify visible presentation and suppression once per platform during [Windows acceptance](https://github.com/funcode/FunBingBing/issues/163) and [macOS acceptance](https://github.com/funcode/FunBingBing/issues/164).
 - Keep normal download progress and destination UI with the browser. Distinguish a failed browser save from an OS wallpaper error and from an unconfirmed native result.
 - Keep setting/availability reads and the action group outside the existing first-wallpaper critical path. Preserve existing page-owned display state, preview identity, worker-owned image cache, and cache-retention contracts. Do not launch a helper during boot or UI discovery.
 - The desktop switch controls integration availability; it does not start a resident process or stop a wallpaper setting already maintained by the OS.
@@ -209,8 +210,8 @@ The user confirmed these testing boundaries: the existing real-extension browser
 
 ## Further Notes
 
-- Current repository inspection confirms an MV3 extension with page-owned wallpaper display and a background-owned catalog/cache pipeline, existing classic-page/controller tests, and real-extension Playwright coverage. Native wallpaper integration, downloads permission, and notifications permission are not implemented in the inspected manifest.
+- The MV3 extension declares downloads, native messaging and notifications as optional permissions.
 - Related requests are [Support wallpaper downloading (#36)](https://github.com/funcode/FunBingBing/issues/36) and [Setting as the Windows desktop wallpaper using a bridge app (#50)](https://github.com/funcode/FunBingBing/issues/50). This spec combines the discussed actions and extends desktop scope to Windows/macOS.
 - The design follows the project's accepted page-owned display, shared-setting, on-demand helper, and user-owned downloaded-file decisions. This spec is self-contained for implementation and supersedes earlier conversation proposals for session probes, arbitrary-folder handles, helper-owned copies, or storage caps.
 - Primary capability references: [browser Downloads](https://developer.chrome.com/docs/extensions/reference/api/downloads), [Native Messaging](https://developer.chrome.com/docs/extensions/develop/concepts/native-messaging), [optional permissions](https://developer.chrome.com/docs/extensions/reference/api/permissions), [Windows desktop wallpaper](https://learn.microsoft.com/en-us/windows/win32/api/shobjidl_core/nf-shobjidl_core-idesktopwallpaper-setwallpaper), [macOS desktop images](https://developer.apple.com/documentation/appkit/nsworkspace/setdesktopimageurl(_:for:options:)), and [Apple's all-Spaces limitation](https://developer.apple.com/forums/thread/834630).
-- Implementation and release acceptance have not been performed. The native toolchain, installer format, and release-version matrix must be verified during implementation without silently changing the accepted product behavior.
+- Browser notification tests do not establish native release support. Platform acceptance still requires verification of the installers, helpers and browser versions.

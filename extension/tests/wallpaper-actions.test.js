@@ -29,6 +29,7 @@ function fixture({ granted = false, contains, request = async () => true } = {})
   const elements = new Map();
   const el = id => { if (!elements.has(id)) elements.set(id, new Element()); return elements.get(id); };
   const window = new EventTarget();
+  window.top = window;
   window.CustomEvent = CustomEvent;
   window.setTimeout = (callback, delay) => {
     const timer = setTimeout(callback, delay);
@@ -285,6 +286,45 @@ describe('wallpaper action controls', () => {
 });
 
 describe('wallpaper action settings', () => {
+  it('tracks the browser notification grant across Setup pages and ignores a stale initial read', async () => {
+    const initial = Promise.withResolvers();
+    const permission = { permissions: ['notifications'] };
+    let granted = false;
+    const state = fixture({ contains: () => initial.promise, request: async () => granted = true });
+    const toggle = state.el('desktop-wallpaper-notifications');
+    const { permissions } = state.chrome;
+    permissions.remove = async options => {
+      assert.deepEqual(options, permission);
+      granted = false;
+      return true;
+    };
+    mountWallpaperActionSettings(state);
+    permissions.contains = async () => granted;
+    toggle.dispatchEvent(new Event('focus'));
+    toggle.dispatchEvent(new Event('mouseenter'));
+    assert.deepEqual(state.requests, []);
+    granted = true;
+    permissions.onAdded.emit(permission);
+    await tick();
+    initial.resolve(false);
+    await tick();
+    assert.equal(toggle.checked, true);
+    toggle.checked = false;
+    toggle.change();
+    await tick();
+    assert.equal(granted, false);
+    assert.equal(toggle.checked, false);
+    toggle.checked = true;
+    toggle.change();
+    assert.deepEqual(state.requests, [permission]);
+    await tick();
+    assert.equal(toggle.checked, true);
+    granted = false;
+    permissions.onRemoved.emit(permission);
+    await tick();
+    assert.equal(toggle.checked, false);
+    assert.equal(toggle.disabled, false);
+  });
   it('saves the download switch and safe folder immediately while preserving both-off value', () => {
     const state = fixture();
     mountWallpaperActionSettings(state);

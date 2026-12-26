@@ -73,8 +73,8 @@ function terminal(status) {
   return { type: 'result', status };
 }
 
-async function fixture(t, sync = {}) {
-  await h.start({ downloads: true, nativeMessaging: true });
+async function fixture(t, sync = {}, notifications = false) {
+  await h.start({ downloads: true, nativeMessaging: true, notifications });
   t.after(h.finish);
   await h.seed({
     days: [first, older],
@@ -83,6 +83,13 @@ async function fixture(t, sync = {}) {
   });
   const worker = await h.worker();
   await controlHost(worker);
+  if (notifications) await worker.evaluate(() => {
+    globalThis.wallpaperNotifications = [];
+    chrome.notifications.create = async options => {
+      globalThis.wallpaperNotifications.push(options);
+      return 'notification';
+    };
+  });
   const options = await h.openOptions();
   await options.locator('#nav-wallpaper').click();
   await h.eventually(() => desktopSwitch(options).isEnabled());
@@ -95,6 +102,15 @@ async function fixture(t, sync = {}) {
   await page.goto('chrome://newtab/');
   await h.showsFinal(page);
   return { worker, options, page };
+}
+
+async function expectNotifications(worker, ...keys) {
+  const expected = await worker.evaluate(keys => keys.map(key => ({
+    type: 'basic', iconUrl: chrome.runtime.getURL('128_icon.png'),
+    title: chrome.i18n.getMessage('extension_name'), message: chrome.i18n.getMessage(key)
+  })), keys);
+  await h.eventually(async () => await worker.evaluate(() => globalThis.wallpaperNotifications.length) >= keys.length);
+  assert.deepEqual(await worker.evaluate(() => globalThis.wallpaperNotifications), expected);
 }
 
 async function enableDesktop(options, page) {
@@ -159,6 +175,60 @@ async function newDownload(page, ...previousIds) {
   });
   return item.id;
 }
+
+test('declining notifications in Setup leaves desktop wallpaper and inline feedback available', async t => {
+  const { worker, options, page } = await fixture(t);
+  await enableDesktop(options, page);
+  const toggle = options.locator('#desktop-wallpaper-notifications');
+  await h.eventually(() => toggle.isEnabled());
+  assert.equal(await toggle.isChecked(), false);
+  assert.ok(await options.locator('#desktop-wallpaper-notifications-hint').innerText());
+  await options.evaluate(() => {
+    globalThis.notificationRequests = [];
+    chrome.permissions.request = async request => {
+      globalThis.notificationRequests.push(request);
+      return false;
+    };
+  });
+  await toggle.hover();
+  await toggle.focus();
+  assert.deepEqual(await options.evaluate(() => globalThis.notificationRequests), []);
+  await toggle.click();
+  await h.eventually(async () => await toggle.isEnabled() && !await toggle.isChecked());
+  assert.deepEqual(await options.evaluate(() => globalThis.notificationRequests), [{ permissions: ['notifications'] }]);
+  await confirmDesktopAction(page);
+  const item = await completeDownload(page, await newDownload(page), first);
+  await expectApplication(worker, 1, item.filename);
+  await reply(worker, 1, compatible, { type: 'accepted' }, terminal('applied'));
+  await actionState(page, 'desktop', 'applied');
+  assert.equal(await page.locator('#wallpaper-actions-status').textContent(),
+    await page.evaluate(() => chrome.i18n.getMessage('wallpaper_desktop_applied')));
+  assert.equal(await desktopSwitch(options).isChecked(), true);
+  assert.equal(await desktopButton(page).isEnabled(), true);
+});
+
+test('a rejected notification leaves the desktop result, availability and saved file intact', async t => {
+  const { worker, options, page } = await fixture(t, {}, true);
+  await enableDesktop(options, page);
+  await h.eventually(() => options.locator('#desktop-wallpaper-notifications').isChecked());
+  await worker.evaluate(() => {
+    chrome.notifications.create = async options => {
+      globalThis.wallpaperNotifications.push(options);
+      throw new Error('notification unavailable');
+    };
+  });
+  await confirmDesktopAction(page);
+  const item = await completeDownload(page, await newDownload(page), first);
+  await expectApplication(worker, 1, item.filename);
+  await reply(worker, 1, compatible, { type: 'accepted' }, terminal('applied'));
+  await expectNotifications(worker, 'wallpaper_desktop_applied');
+  await actionState(page, 'desktop', 'applied');
+  assert.equal(await page.locator('#wallpaper-actions-status').textContent(),
+    await page.evaluate(() => chrome.i18n.getMessage('wallpaper_desktop_applied')));
+  assert.equal(await h.readLocal(hint), true);
+  assert.equal(await desktopButton(page).isEnabled(), true);
+  await completeDownload(page, item.id, first);
+});
 
 test('desktop wallpaper requires explicit confirmation before saving or applying', async t => {
   const { worker, options, page } = await fixture(t);
@@ -421,7 +491,7 @@ test('failed, cancelled and unconfirmed browser saves never reach the helper', a
 });
 
 test('compatible file and application failures keep Setup enabled and an incompatible helper clears it', async t => {
-  const { worker, options, page } = await fixture(t);
+  const { worker, options, page } = await fixture(t, {}, true);
   await enableDesktop(options, page);
   const status = page.locator('#wallpaper-actions-status');
   const saves = [];
@@ -454,11 +524,13 @@ test('compatible file and application failures keep Setup enabled and an incompa
   assert.equal(await desktopButton(page).isVisible(), false);
   assert.equal(await downloadButton(page).isEnabled(), true);
   assert.ok((await hostCalls(worker)).every(call => call.disconnected));
+  await expectNotifications(worker, 'wallpaper_desktop_file_error', 'wallpaper_desktop_apply_failed',
+    'wallpaper_desktop_setup_required');
   for (const id of saves) await completeDownload(page, id, first);
 });
 
 test('standalone Download works while a desktop request is pending and a partial result preserves the files', async t => {
-  const { worker, options, page } = await fixture(t);
+  const { worker, options, page } = await fixture(t, {}, true);
   await enableDesktop(options, page);
   await confirmDesktopAction(page);
   const firstSave = await completeDownload(page, await newDownload(page), first);
@@ -477,6 +549,7 @@ test('standalone Download works while a desktop request is pending and a partial
 
   await reply(worker, 1, terminal('partial'));
   await actionState(page, 'desktop', 'partial');
+  await expectNotifications(worker, 'wallpaper_desktop_partial');
   assert.equal(await page.locator('#wallpaper-actions-status').textContent(),
     await page.evaluate(() => chrome.i18n.getMessage('wallpaper_desktop_partial')));
   assert.equal(await h.readLocal(hint), true);
@@ -488,7 +561,7 @@ test('standalone Download works while a desktop request is pending and a partial
 });
 
 test('a disconnect after acceptance reports an unconfirmed result and preserves manual Off', async t => {
-  const { worker, options, page } = await fixture(t);
+  const { worker, options, page } = await fixture(t, { enable_image_download: 'no' }, true);
   await enableDesktop(options, page);
   await confirmDesktopAction(page);
   const item = await completeDownload(page, await newDownload(page), first);
@@ -501,6 +574,8 @@ test('a disconnect after acceptance reports an unconfirmed result and preserves 
   assert.equal((await hostCalls(worker))[1].disconnected, false);
   await worker.evaluate(() => globalThis.wallpaperHostCalls[1].exit());
   await actionState(page, 'desktop', 'unconfirmed');
+  await expectNotifications(worker, 'wallpaper_desktop_unconfirmed');
+  await page.waitForFunction(() => getComputedStyle(document.getElementById('wallpaper-actions-status')).opacity === '1');
   assert.equal(await page.locator('#wallpaper-actions-status').textContent(),
     await page.evaluate(() => chrome.i18n.getMessage('wallpaper_desktop_unconfirmed')));
   assert.equal(await h.readLocal(hint), false);
@@ -546,7 +621,7 @@ test('a compatible helper with no terminal response leaves the download and veri
 });
 
 test('an accepted wallpaper request remains connected after the originating tab closes', async t => {
-  const { worker, options, page } = await fixture(t);
+  const { worker, options, page } = await fixture(t, {}, true);
   await enableDesktop(options, page);
   await confirmDesktopAction(page);
   const item = await completeDownload(page, await newDownload(page), first);
@@ -555,7 +630,9 @@ test('an accepted wallpaper request remains connected after the originating tab 
 
   await page.close();
   assert.equal((await hostCalls(worker))[1].disconnected, false);
-  await reply(worker, 1, terminal('applied'));
+  await expectNotifications(worker);
+  await reply(worker, 1, terminal('applied'), terminal('failed'));
+  await expectNotifications(worker, 'wallpaper_desktop_applied');
   assert.equal((await hostCalls(worker))[1].disconnected, true);
   assert.equal((await hostCalls(worker)).length, 2);
   await completeDownload(options, item.id, first);
