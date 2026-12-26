@@ -1,0 +1,46 @@
+{
+  "caption": "北极光，伊卢利萨特上空，格陵兰岛",
+  "title": "北极光，伊卢利萨特上空，格陵兰岛",
+  "description": "这幅北极地区的夜景拍摄于格陵兰岛西岸的伊卢利萨特。这座小城有约5000名居民，雪橇犬的数量也差不多。这里看似宁静，却是观看世界上最富变化、最壮观的自然景象之一的绝佳地点。小城坐落在伊卢利萨特冰湾边上。冰湾宛如一条巨大的冰河，一座座巨型冰山从世界上最活跃的冰川之一崩离后，沿着冰湾漂向大海。有些冰山大得能在湾里卡上好几年，高高耸立在过往船只上方，有时还会猛然翻转。近距离看去，场面蔚为壮观。而这一切，就发生在北极光下静静入睡的小城家门口。",
+  "copyright": "© nevereverro/Getty Images",
+  "date": "2026 12月 27",
+  "clickUrl": "/search?q=%e4%bc%8a%e5%8d%a2%e5%88%a9%e8%90%a8%e7%89%b9&form=hpcapt&filters=HpDate:\"20261226_1600\"",
+  "imageUrls": {
+    "landscape": {
+      "highDef": "/th?id=OHR.GreenlandAurora_ZH-CN4310467098_1920x1080.jpg",
+      "ultraHighDef": "/th?id=OHR.GreenlandAurora_ZH-CN4310467098_UHD.jpg",
+      "wallpaper": "/th?id=OHR.GreenlandAurora_ZH-CN4310467098_1920x1200.jpg"
+    },
+    "portrait": {
+      "highDef": "/th?id=OHR.GreenlandAurora_ZH-CN4310467098_768x1366.jpg",
+      "ultraHighDef": "/th?id=OHR.GreenlandAurora_ZH-CN4310467098_1080x1920.jpg",
+      "wallpaper": "/th?id=OHR.GreenlandAurora_ZH-CN4310467098_1080x1920_logo.jpg"
+    }
+  },
+  "descriptionPara2": "",
+  "descriptionPara3": "",
+  "isoDate": "20261227",
+  "headline": "冰山诞生的地方",
+  "quickFact": "2004年，伊卢利萨特冰湾成为格陵兰岛首个被列入联合国教科文组织《世界遗产名录》的地点。",
+  "triviaId": "HPQuiz_20261227_GreenlandAurora",
+  "triviaData": {
+    "question": "伊卢利萨特常见的自然奇观是什么？",
+    "options": [
+      {
+        "text": "北极光",
+        "url": "/search?q=%E5%8C%97%E6%9E%81%E5%85%89&filters=mgzv3configlist%3A%22BingQA_Quiz_layout%22+IsConversation%3A%22True%22+btrequestsource%3A%22homepage%22+WQOskey%3A%22HPQuiz_20261227_GreenlandAurora%22+WQId%3A%221%22+WQQI%3A%220%22+WQCI%3A%220%22+UserChoices%3A%220%22+ShowTimesTaskPaneTrigger%3A%22false%22+WQSCORE%3A%221%22&FORM=HPQUIZ",
+        "bullet": "A"
+      },
+      {
+        "text": "午夜阳光",
+        "url": "/search?q=%E5%8C%97%E6%9E%81%E5%85%89&filters=mgzv3configlist%3A%22BingQA_Quiz_layout%22+IsConversation%3A%22True%22+btrequestsource%3A%22homepage%22+WQOskey%3A%22HPQuiz_20261227_GreenlandAurora%22+WQId%3A%221%22+WQQI%3A%220%22+WQCI%3A%221%22+UserChoices%3A%221%22+ShowTimesTaskPaneTrigger%3A%22false%22+WQSCORE%3A%220%22&FORM=HPQUIZ",
+        "bullet": "B"
+      },
+      {
+        "text": "极地平流层",
+        "url": "/search?q=%E5%8C%97%E6%9E%81%E5%85%89&filters=mgzv3configlist%3A%22BingQA_Quiz_layout%22+IsConversation%3A%22True%22+btrequestsource%3A%22homepage%22+WQOskey%3A%22HPQuiz_20261227_GreenlandAurora%22+WQId%3A%221%22+WQQI%3A%220%22+WQCI%3A%222%22+UserChoices%3A%222%22+ShowTimesTaskPaneTrigger%3A%22false%22+WQSCORE%3A%220%22&FORM=HPQUIZ",
+        "bullet": "C"
+      }
+    ]
+  }
+}
