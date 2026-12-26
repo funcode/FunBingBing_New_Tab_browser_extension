@@ -256,7 +256,9 @@ describe('new tab page in the loaded extension', () => {
     const second = await openNewTab();
     await Promise.all([showsFinal(first), showsFinal(second)]);
     await Promise.all([holdNextDecode(first), holdNextDecode(second)]);
+    await first.bringToFront();
     await previous(first);
+    await second.bringToFront();
     await next(second);
     await Promise.all([decodeIsHeld(first), decodeIsHeld(second)]);
 

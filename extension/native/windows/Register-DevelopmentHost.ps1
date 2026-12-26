@@ -19,24 +19,67 @@ $hostName = 'com.idealland.ataraxia_wallpaper'
 $browserKey = @{ Chrome = 'Google\Chrome'; Edge = 'Microsoft\Edge' }[$Browser]
 $registryRoot = "Software\$browserKey\NativeMessagingHosts"
 $registryPath = "HKCU:\$registryRoot\$hostName"
-$executable = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($HelperPath)
-$directory = [IO.Path]::GetDirectoryName($executable)
-$manifestPath = Join-Path $directory "$hostName.development.$($Browser.ToLowerInvariant()).$ExtensionId.json"
-$manifest = [ordered]@{
-    name = $hostName
-    description = 'Ataraxia wallpaper development helper'
-    path = $executable
-    type = 'stdio'
-    allowed_origins = @("chrome-extension://$ExtensionId/")
-} | ConvertTo-Json -Compress
+
+function New-DevelopmentManifest($helper, $id) {
+    $executable = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($helper)
+    $directory = [IO.Path]::GetDirectoryName($executable)
+    [PSCustomObject]@{
+        Executable = $executable
+        Path = Join-Path $directory "$hostName.development.$($Browser.ToLowerInvariant()).$id.json"
+        Content = [ordered]@{
+            name = $hostName
+            description = 'Ataraxia wallpaper development helper'
+            path = $executable
+            type = 'stdio'
+            allowed_origins = @("chrome-extension://$id/")
+        } | ConvertTo-Json -Compress
+    }
+}
+
+function Get-ManifestStatus($path, [switch] $MachineWide) {
+    if (-not $path) {
+        return 'The manifest path is missing. The registration was left in place.'
+    }
+    if (-not [IO.File]::Exists($path)) {
+        return 'The registered manifest is missing. The registration was left in place.'
+    }
+
+    try {
+        $content = [IO.File]::ReadAllText($path)
+        $current = $content | ConvertFrom-Json
+        if ($current.allowed_origins[0] -cmatch '\Achrome-extension://([a-p]{32})/\z') {
+            $id = $Matches[1]
+            $expected = New-DevelopmentManifest $current.path $id
+            if ($path -eq $expected.Path -and $content -ceq $expected.Content) {
+                if ($MachineWide) {
+                    return 'The machine-wide development registration was left in place.'
+                }
+                $quotedHelper = [System.Management.Automation.Language.CodeGeneration]::EscapeSingleQuotedStringContent($expected.Executable)
+                return "To remove it, rerun this script with -Browser $Browser -HelperPath '$quotedHelper' -ExtensionId $id -Remove"
+            }
+        }
+    } catch {
+        return 'The registered manifest is unrecognized because it could not be read or parsed. The registration was left in place.'
+    }
+    return 'The registered manifest is unrecognized. The registration was left in place.'
+}
+
+$requested = New-DevelopmentManifest $HelperPath $ExtensionId
+$executable = $requested.Executable
+$manifestPath = $requested.Path
+$manifest = $requested.Content
 
 $registered = Test-Path -LiteralPath $registryPath
-if ($registered -and (Get-Item -LiteralPath $registryPath).GetValue('') -ne $manifestPath) {
-    throw "$Browser already has a different per-user registration for $hostName."
+if ($registered) {
+    $currentPath = (Get-Item -LiteralPath $registryPath).GetValue('')
 }
 
 $manifestExists = [IO.File]::Exists($manifestPath)
-if ($manifestExists -and [IO.File]::ReadAllText($manifestPath) -cne $manifest) {
+$differentRegistration = $registered -and $currentPath -ne $manifestPath
+if ($differentRegistration -or ($manifestExists -and [IO.File]::ReadAllText($manifestPath) -cne $manifest)) {
+    if ($registered) {
+        throw "$Browser already has a different per-user registration (HKCU) for $hostName. Manifest: $currentPath`n$(Get-ManifestStatus $currentPath)"
+    }
     throw "The manifest path already contains a different file: $manifestPath"
 }
 
@@ -54,9 +97,11 @@ if (-not [IO.File]::Exists($executable) -or [IO.Path]::GetExtension($executable)
     throw "Build the helper executable before registering it: $executable"
 }
 
-if ((Test-Path -LiteralPath "HKLM:\$registryRoot\$hostName") -or
-    (Test-Path -LiteralPath "HKLM:\Software\WOW6432Node\$browserKey\NativeMessagingHosts\$hostName")) {
-    throw "$Browser already has a machine-wide registration for $hostName."
+foreach ($key in "HKLM:\$registryRoot\$hostName", "HKLM:\Software\WOW6432Node\$browserKey\NativeMessagingHosts\$hostName") {
+    if (Test-Path -LiteralPath $key) {
+        $currentPath = (Get-Item -LiteralPath $key).GetValue('')
+        throw "$Browser already has a machine-wide registration ($key). Manifest: $currentPath`n$(Get-ManifestStatus $currentPath -MachineWide)"
+    }
 }
 
 $createdManifest = $false

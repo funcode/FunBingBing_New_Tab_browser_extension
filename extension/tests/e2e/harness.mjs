@@ -394,6 +394,11 @@ export async function cachedUrls(cacheName = CACHE_NAME) {
   return control.evaluate(async name => (await (await caches.open(name)).keys()).map(request => request.url), cacheName);
 }
 
+export async function waitForFirstCacheEntry() {
+  await control.waitForFunction(async name => (await (await caches.open(name)).keys()).length > 0,
+    CACHE_NAME, { polling: 5, timeout: 15000 });
+}
+
 /** Cache `urls` with filler bodies of `bytes` bytes each. */
 export async function cacheFiller(urls, bytes, cacheName = CACHE_NAME) {
   await control.evaluate(async ({ urls, bytes, cacheName }) => {

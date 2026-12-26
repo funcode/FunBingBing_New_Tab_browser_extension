@@ -22,4 +22,4 @@ jobs:
         run: node --test tests/*.test.js
       - run: npx playwright install --with-deps chromium
       - name: Browser checks in the loaded extension
-        run: node --test tests/e2e/*.e2e.mjs
+        run: node --test --test-concurrency=1 tests/e2e/*.e2e.mjs

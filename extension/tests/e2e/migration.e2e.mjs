@@ -8,8 +8,8 @@ import { after, before, describe, it } from 'node:test';
 import assert from 'node:assert';
 import {
   BOOT_PREVIEW, CATALOG_KEY, DISPLAY_STATE_KEY, MIGRATION_KEY, QUOTE_STATE_KEY, backgroundKinds, cacheFiller, cacheImages,
-  cachedBytes, cachedUrls, day, eventually, finish, final, hasCache, identityOf, migrationPhase, openNewTab, readLocal,
-  readSync, removeLocal, restartWorker, seed, sendMessage, showsFinal, start, stopWorker, writeLocal
+  cachedBytes, cachedUrls, day, finish, final, hasCache, identityOf, migrationPhase, openNewTab, readLocal,
+  readSync, removeLocal, restartWorker, seed, sendMessage, showsFinal, start, stopWorker, waitForFirstCacheEntry, writeLocal
 } from './harness.mjs';
 
 const v1Image = shown => ({
@@ -190,10 +190,9 @@ describe('v1 to v2 migration in the loaded extension', () => {
 
     // The worker starts and migrates; it is terminated once part of the cache is copied.
     sendMessage({ type: 'migrationStatus' }).catch(() => {});
-    let copied = [];
-    await eventually(async () => (copied = await cachedUrls()).length > 0, 'the copy did not start');
+    await waitForFirstCacheEntry();
     await stopWorker();
-    copied = await cachedUrls();
+    const copied = await cachedUrls();
     assert.ok(copied.length > 0 && copied.length < v1Days.length, `stopped after ${copied.length} of ${v1Days.length} copies`);
     assert.strictEqual((await readLocal(MIGRATION_KEY)).phase, 'writing');
 

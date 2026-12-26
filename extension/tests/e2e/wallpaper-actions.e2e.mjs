@@ -6,7 +6,7 @@ import { createHash } from 'node:crypto';
 import {
   context, day, deleteCached, displayStateWhen, downloadDirectory,
   eventually, final, finalHd, finish, headlineIs, inlineBackground, jpeg, openNewTab,
-  openOptions, previous, readDisplayState, readSync, restartWorker, seed,
+  openOptions, preview, previous, readDisplayState, readSync, restartWorker, seed,
   setBrowserDownloadDirectory, showsFinal, start, stopWorker,
   worker, workerCaches, writeSync
 } from './harness.mjs';
@@ -490,7 +490,7 @@ describe('wallpaper saves through Chrome’s real manager with a pre-granted API
   after(finish);
 
   it('saves the configured HD bytes into Downloads root with a descriptive filename using only the keyboard', async () => {
-    await seedFinal({ enable_uhd_wallpaper: 'no' });
+    await seed({ days: [A], cached: [preview(A), final(A), finalHd(HD_A)], sync: { enable_uhd_wallpaper: 'no' } });
     const page = await observedTab();
     const imageRequests = [];
     const observeImage = request => { if (/\.bing\.net\//.test(request.url())) imageRequests.push(request.url()); };
