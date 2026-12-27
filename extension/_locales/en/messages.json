@@ -217,13 +217,13 @@
         "message": "Enable desktop wallpaper"
     },
     "op_wallpaper_desktop_install_hint": {
-        "message": "The Windows installer is in development. For an unpacked extension, build and register the helper, then choose Check again."
+        "message": "Download Ataraxia-Wallpaper-Windows.zip from GitHub Releases and extract it. Run Setup.ps1 in Windows PowerShell, then return here and select “Check again”."
     },
     "op_wallpaper_desktop_install": {
-        "message": "Windows development setup guide"
+        "message": "Windows installation guide"
     },
     "op_wallpaper_desktop_release": {
-        "message": "Windows installer release status"
+        "message": "Download the Windows helper from GitHub Releases"
     },
     "op_wallpaper_desktop_check_again": {
         "message": "Check again"

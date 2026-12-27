@@ -10,7 +10,7 @@ local service; the extension owns the controls and selected image, and the
 helper owns the OS operation.
 
 We publish a source-only ZIP for each platform on
-[GitHub Releases](https://github.com/funcode/FunBingBing/releases).
+[GitHub Releases](https://github.com/funcode/FunBingBing_New_Tab_browser_extension/releases).
 Users extract the ZIP and run its setup script. The script builds the helper
 locally, installs it alongside an uninstaller, and registers the installed
 helper with Chrome and Edge for the current user. Users can then discard the

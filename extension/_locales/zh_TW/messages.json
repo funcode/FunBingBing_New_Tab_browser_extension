@@ -216,13 +216,13 @@
         "message": "啟用桌面桌布"
     },
     "op_wallpaper_desktop_install_hint": {
-        "message": "Windows 安裝程式正在開發。使用解壓縮的擴充功能時，請先建置並註冊輔助程式，再選擇「重新檢查」。"
+        "message": "從 GitHub Releases 下載 Ataraxia-Wallpaper-Windows.zip並解壓縮。在 Windows PowerShell 中執行 Setup.ps1，然後返回此處選擇「重新檢查」。"
     },
     "op_wallpaper_desktop_install": {
-        "message": "Windows 開發環境安裝指南"
+        "message": "Windows 安裝指南"
     },
     "op_wallpaper_desktop_release": {
-        "message": "Windows 安裝程式發布狀態"
+        "message": "從 GitHub Releases 下載 Windows 輔助程式"
     },
     "op_wallpaper_desktop_check_again": {
         "message": "重新檢查"
