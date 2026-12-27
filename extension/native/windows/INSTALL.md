@@ -1,0 +1,25 @@
+# Install the Ataraxia wallpaper helper on Windows
+
+Use the published Ataraxia extension in Chrome or Edge. You need the .NET Framework 4.x C# compiler (`csc.exe`) with `System.Drawing.dll` and `System.Web.Extensions.dll`. Setup builds the helper on your computer. Run it as the Windows user who uses the browser.
+
+## Install or upgrade
+
+1. Open [GitHub Releases](https://github.com/funcode/FunBingBing_New_Tab_browser_extension/releases). Under **Assets**, download `Ataraxia-Wallpaper-Windows.zip`.
+2. Choose **Extract All** in File Explorer. Use a new folder for each release.
+3. Wait for any wallpaper change to finish. In the extracted folder, double-click `Setup.cmd`. It compiles the helper and installer locally. Run setup without administrator privileges.
+4. When setup reports success, you can delete the extracted folder. Setup installs the helper and its uninstaller in `%LOCALAPPDATA%\Programs\AtaraxiaWallpaperHelper` and registers the helper for both browsers.
+5. In each browser you use, return to Ataraxia **Setup** and select **Check again**. Allow native messaging when prompted. Turn on **Enable desktop wallpaper** if it is off. Look for **The desktop wallpaper helper is verified.**
+
+The browser starts the helper only to verify it or change the wallpaper. Windows uses the downloaded image directly. Moving or deleting that file can affect your desktop wallpaper.
+
+## Retry a failed setup
+
+- If the compiler is missing, repair the Windows .NET Framework 4.x installation. Check for `csc.exe` under `%WINDIR%\Microsoft.NET\Framework64\v4.0.30319` or `%WINDIR%\Microsoft.NET\Framework\v4.0.30319`.
+- If compilation fails, check the compiler message and extract a fresh copy of the entire ZIP. Double-click `Setup.cmd` again. A failed build leaves the existing helper and browser registrations unchanged.
+- If a development or other installation already registers the same helper, remove that registration with its original setup tools before retrying. Setup leaves conflicting registrations and unrecognized files in place.
+
+## Uninstall
+
+Wait for active wallpaper changes to finish. Open `%LOCALAPPDATA%\Programs\AtaraxiaWallpaperHelper` in File Explorer and double-click `Uninstall.cmd`.
+
+The uninstaller removes this installation's files and registrations. It keeps downloaded wallpapers and leaves your browser settings alone. Turn off **Enable desktop wallpaper** in each browser to hide the action.

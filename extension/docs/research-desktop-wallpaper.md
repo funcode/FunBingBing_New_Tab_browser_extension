@@ -50,7 +50,7 @@ No host process or feature probe should run during new-tab startup. Load integra
 
 ## Distribution and alternatives
 
-[ADR-0017](./adr/0017-on-demand-native-wallpaper-helper.md) supersedes the original signed installer proposal. Users download the Windows or macOS source-only ZIP from [GitHub Releases](https://github.com/funcode/FunBingBing/releases), extract it, and run setup. Setup compiles the helper locally and installs it with an uninstaller.
+[ADR-0017](./adr/0017-on-demand-native-wallpaper-helper.md) supersedes the original signed installer proposal. Users download the Windows or macOS source-only ZIP from [GitHub Releases](https://github.com/funcode/FunBingBing_New_Tab_browser_extension/releases), extract it, and run setup. Setup compiles the helper locally and installs it with an uninstaller.
 
 Test the downloaded scripts and local build under normal OS security settings. Document compiler prerequisites and any security prompts. Local compilation does not guarantee that the OS will allow execution.
 

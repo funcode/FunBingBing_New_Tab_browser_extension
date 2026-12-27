@@ -48,7 +48,18 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\native\windows\Registe
 Remove-Item -LiteralPath $output -Recurse
 ```
 
-If you registered both browsers, remove each registration before deleting the build directory. Production installation and published extension origins are tracked in [#163](https://github.com/funcode/FunBingBing/issues/163).
+If you registered both browsers, remove each registration before deleting the build directory. For the published Chrome and Edge extensions, follow the [Windows setup instructions](./INSTALL.md).
+
+## Package the Windows helper
+
+From the extension root, build the source archive in Windows PowerShell.
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\native\windows\Package.ps1 -OutputPath .\Ataraxia-Wallpaper-Windows.zip
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\tests\manual\windows-wallpaper-package.ps1 -Zip .\Ataraxia-Wallpaper-Windows.zip
+```
+
+Attach the ZIP to [GitHub Releases](https://github.com/funcode/FunBingBing_New_Tab_browser_extension/releases). Keep the development registration script and compiled binaries out of the archive.
 
 ## Protocol version 1
 
