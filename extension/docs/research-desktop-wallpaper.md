@@ -16,7 +16,7 @@ Native Messaging launches a registered executable and exchanges length-prefixed 
 
 Declare nativeMessaging as optional and request it from the setup button's user gesture. Explain why access is needed before the browser prompt; handle rejection. Optional permissions support enabling a secondary feature without requiring it for ordinary new-tab use. [Permissions API](https://developer.chrome.com/docs/extensions/reference/api/permissions)
 
-Browsers do not install/manage the host. Provide a separate installer and an explicit setup/retry flow. Include both published Chrome Web Store and Edge Add-ons extension IDs in allowed_origins; development IDs need separate development registration. [Edge Native Messaging](https://learn.microsoft.com/en-us/microsoft-edge/extensions/developer-guide/native-messaging)
+Browsers do not install/manage the host. Link to the platform source ZIP and explain how to run setup and retry verification. Include both published Chrome Web Store and Edge Add-ons extension IDs in allowed_origins; development IDs need separate development registration. [Edge Native Messaging](https://learn.microsoft.com/en-us/microsoft-edge/extensions/developer-guide/native-messaging)
 
 Proposed per-user registration (HOST is the chosen native host name):
 
@@ -25,7 +25,7 @@ Proposed per-user registration (HOST is the chosen native host name):
 | Chrome | HKCU\SOFTWARE\Google\Chrome\NativeMessagingHosts\HOST | ~/Library/Application Support/Google/Chrome/NativeMessagingHosts/HOST.json |
 | Edge Stable | HKCU\SOFTWARE\Microsoft\Edge\NativeMessagingHosts\HOST | ~/Library/Application Support/Microsoft Edge/NativeMessagingHosts/HOST.json |
 
-These are documented registration locations; installers must create valid manifests pointing to the executable. macOS requires an absolute executable path. Channel/custom-profile installations need explicit coverage. [Chrome registration](https://developer.chrome.com/docs/extensions/develop/concepts/native-messaging), [Edge registration](https://learn.microsoft.com/en-us/microsoft-edge/extensions/developer-guide/native-messaging)
+These are documented registration locations; setup scripts must create valid manifests pointing to the executable. macOS requires an absolute executable path. Channel/custom-profile installations need explicit coverage. [Chrome registration](https://developer.chrome.com/docs/extensions/develop/concepts/native-messaging), [Edge registration](https://learn.microsoft.com/en-us/microsoft-edge/extensions/developer-guide/native-messaging)
 
 ## Native OS operations
 
@@ -50,9 +50,9 @@ No host process or feature probe should run during new-tab startup. Load integra
 
 ## Distribution and alternatives
 
-Sign Windows releases; a signed new binary may still trigger SmartScreen while reputation develops. EV signing does not guarantee bypass. [Microsoft SmartScreen guidance](https://learn.microsoft.com/en-us/windows/apps/package-and-deploy/smartscreen-reputation)
+[ADR-0017](./adr/0017-on-demand-native-wallpaper-helper.md) supersedes the original signed installer proposal. Users download the Windows or macOS source-only ZIP from [GitHub Releases](https://github.com/funcode/FunBingBing/releases), extract it, and run setup. Setup compiles the helper locally and installs it with an uninstaller.
 
-Distribute a Developer ID-signed, notarized macOS companion with Hardened Runtime and a stapled ticket. Account for first-run Gatekeeper confirmation and maintain installer/uninstaller updates. [Apple notarization](https://developer.apple.com/documentation/security/notarizing-macos-software-before-distribution)
+Test the downloaded scripts and local build under normal OS security settings. Document compiler prerequisites and any security prompts. Local compilation does not guarantee that the OS will allow execution.
 
 Download plus manual selection is the lowest-maintenance fallback and works without a companion. A custom URL scheme still requires installed native software and needs a separate reliable acknowledgement design. A localhost server adds a persistent process, port and authentication surface without benefiting this on-demand operation. These are architecture tradeoffs, not tested implementations.
 

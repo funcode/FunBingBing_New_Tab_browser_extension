@@ -9,6 +9,18 @@ wallpaper application after setup, without requiring a continuously running
 local service; the extension owns the controls and selected image, and the
 helper owns the OS operation.
 
+We publish a source-only ZIP for each platform on
+[GitHub Releases](https://github.com/funcode/FunBingBing/releases).
+Users extract the ZIP and run its setup script. The script builds the helper
+locally, installs it alongside an uninstaller, and registers the installed
+helper with Chrome and Edge for the current user. Users can then discard the
+extracted folder and select **Check again** in Setup.
+
+This lets users inspect the source they build and removes the need to publish
+signed binaries or notarize a macOS package. Users need local build tools.
+Document prerequisites and how to retry a failed build. A failed build must
+leave any working installation and browser registrations intact.
+
 The extension persists the last compatible setup verification and reads that
 hint for button visibility across browser sessions. This accepts stale UI after
 helper removal in exchange for no helper process launches on new tabs, hover,

@@ -10,6 +10,10 @@ setting, defaulting to Downloads. Folder customization is enabled whenever
 either action is enabled; disabling the standalone Download image action does
 not disable the desktop action's prerequisite save.
 
+The [helper uninstaller](./0017-on-demand-native-wallpaper-helper.md)
+removes only the helper's own files and browser registrations. It leaves every
+downloaded wallpaper in place, including the current desktop image.
+
 Storage management is left to the user, with no feature-level storage cap,
 quota setting, accounting, threshold notification, or automatic file cleanup.
 This replaces the earlier private-copy and cap proposals to keep the feature
