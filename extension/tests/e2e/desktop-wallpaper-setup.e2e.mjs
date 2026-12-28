@@ -65,7 +65,8 @@ test('Setup explains permission denial and passive discovery never requests acce
     assert.equal(await release.getAttribute('href'), 'https://github.com/funcode/FunBingBing_New_Tab_browser_extension/releases');
     const instructions = await page.locator('#desktop-wallpaper-install-hint').innerText();
     assert.match(instructions, /Ataraxia-Wallpaper-Windows\.zip.*Setup\.cmd/);
-    assert.ok(instructions.includes(await recheck(page).innerText()));
+    const label = (await recheck(page).textContent()).trim();
+    assert.ok(label && instructions.includes(label));
     assert.equal(await desktop(page).isChecked(), false);
     assert.equal(await worker.evaluate(() => globalThis.permissionRequests), 0);
     await desktop(page).click();
