@@ -113,10 +113,11 @@ export const eventually = async (condition, message = 'the expected state was no
 };
 
 /** Start Chromium with the extension on the test profile. */
-export async function launch() {
+export async function launch({ nativeDownloads = false } = {}) {
   context = await launchTestBrowser(profileDir, {
     channel: 'chromium',
     headless: !headed,
+    handleSIGINT: !nativeDownloads,
     args: [
       `--disable-extensions-except=${loadedExtension}`,
       `--load-extension=${loadedExtension}`,
@@ -209,7 +210,7 @@ export async function start({ network = false, downloads = false, nativeDownload
       download: { default_directory: downloadDirectory, prompt_for_download: nativeDownloads, directory_upgrade: true }
     }));
   }
-  await launch();
+  await launch({ nativeDownloads });
   if (fixturePermissions.length) {
     assert.ok(await control.evaluate(permissions => chrome.permissions.contains({ permissions: permissions }), fixturePermissions),
       'the isolated fixture did not provide the pre-granted permissions');

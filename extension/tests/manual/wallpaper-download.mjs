@@ -55,12 +55,29 @@ async function waitForState(page, states = terminalStates) {
   return observation;
 }
 
+let interrupted = false;
+let cleanup;
+function finish() {
+  cleanup ??= h.finish().catch(error => {
+    report.cleanupError = error.stack;
+    console.error(error);
+    process.exitCode = 1;
+  });
+  return cleanup;
+}
+
+process.on('SIGINT', () => {
+  interrupted = true;
+  if (h.context) finish();
+});
+
 begin('startup');
 let page;
 try {
   assert.ok(Number.isSafeInteger(timeout) && timeout > 0 && timeout <= 2_147_483_647,
     'NATIVE_ACCEPTANCE_TIMEOUT_MS must be a positive timeout in milliseconds');
   await h.start({ nativeDownloads: true });
+  if (interrupted) throw new Error('Interrupted during startup');
   const image = h.day(0, 'NativeSaveAcceptance', '#207050');
   const final = h.final(image);
   await h.seed({ days: [image], cached: [final, h.preview(image)] });
@@ -135,23 +152,20 @@ ${targetFile}`);
   assert.equal(newDownloads[0].state, 'interrupted');
   assert.equal(newDownloads[0].error, 'USER_CANCELED');
 } catch (error) {
-  report.error = { stage: report.stages.at(-1).stage, message: error.stack };
-  console.error(error);
-  process.exitCode = 1;
-  if (page && !page.isClosed()) {
-    const lastObserved = await observe(page).catch(error => ({ error: error.message }));
-    record({ lastObserved });
-  }
-} finally {
-  try {
-    await h.finish();
-    report.profileRemoved = true;
-  } catch (error) {
-    report.cleanupError = error.stack;
+  if (!interrupted) {
+    report.error = { stage: report.stages.at(-1).stage, message: error.stack };
     console.error(error);
     process.exitCode = 1;
+    if (page && !page.isClosed()) {
+      const lastObserved = await observe(page).catch(error => ({ error: error.message }));
+      record({ lastObserved });
+    }
   }
-  report.result = process.exitCode ? 'failed' : 'passed';
+} finally {
+  await finish();
+  if (!report.cleanupError) report.profileRemoved = true;
+  if (interrupted) process.exitCode = 130;
+  report.result = interrupted ? 'interrupted' : process.exitCode ? 'failed' : 'passed';
   report.finishedAt = new Date().toISOString();
   writeReport();
   console.log(`Native download acceptance ${report.result}. Report at ${reportFile}`);
