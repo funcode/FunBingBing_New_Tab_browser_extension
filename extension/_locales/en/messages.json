@@ -112,7 +112,7 @@
         "message": "Couldn’t confirm the result. Check your desktop."
     },
     "wallpaper_desktop_setup_required": {
-        "message": "The image was saved. Check the wallpaper helper in Setup."
+        "message": "The image was saved, but it couldn’t be set as your desktop wallpaper. In Settings > Wallpaper, follow the helper instructions, select “Check again”, then retry."
     },
     "wallpaper_desktop_save_cancelled": {
         "message": "Save cancelled. Your desktop wallpaper was not changed."

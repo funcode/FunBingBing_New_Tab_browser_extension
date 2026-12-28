@@ -112,7 +112,7 @@
         "message": "无法确认结果，请检查桌面。"
     },
     "wallpaper_desktop_setup_required": {
-        "message": "图片已保存。请在设置中检查壁纸助手。"
+        "message": "图片已保存，但未能将其设为桌面壁纸。请按“设置 > 壁纸设置”中的壁纸助手说明操作，点击“重新检查”后再试。"
     },
     "wallpaper_desktop_save_cancelled": {
         "message": "已取消保存，桌面壁纸未更改。"

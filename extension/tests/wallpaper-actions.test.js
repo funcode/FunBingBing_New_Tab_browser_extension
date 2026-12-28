@@ -240,6 +240,20 @@ describe('wallpaper action controls', () => {
     assert.equal(state.calls.length, 0);
     assert.equal(state.applied.length, 0);
   });
+  it('explains how to retry when the helper disappears after saving', async () => {
+    const state = fixture({ granted: true });
+    state.desktopAvailability.apply = async () => 'unavailable';
+    state.availability = 'available';
+    state.mount();
+    await tick();
+    state.el('desktop-wallpaper-btn').click();
+    state.el('wallpaper-desktop-confirmation-confirm').click();
+    await tick();
+    const feedback = state.el('wallpaper-actions-status').textContent;
+    assert.match(feedback, /The image was saved, but it couldn’t be set as your desktop wallpaper\./);
+    assert.ok(feedback.includes(messages.tpr_settings_btn.message));
+    assert.ok(feedback.includes(messages.op_wallpaper_desktop_check_again.message));
+  });
   it('keeps desktop feedback while a standalone save is running and after it completes', async () => {
     const state = fixture({ granted: true });
     const native = Promise.withResolvers();

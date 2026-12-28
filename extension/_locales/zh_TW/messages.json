@@ -111,7 +111,7 @@
         "message": "無法確認結果，請檢查桌面。"
     },
     "wallpaper_desktop_setup_required": {
-        "message": "圖片已儲存。請在設定中檢查桌布小幫手。"
+        "message": "圖片已儲存，但未能將其設為桌布。請依「設置 > 壁紙設置」中的桌布小幫手說明操作，點選「重新檢查」後再試。"
     },
     "wallpaper_desktop_save_cancelled": {
         "message": "已取消儲存，桌面桌布未變更。"
