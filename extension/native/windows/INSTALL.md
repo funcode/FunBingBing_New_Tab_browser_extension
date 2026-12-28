@@ -31,3 +31,22 @@ This keeps both published extensions authorized and adds that one ID for Chrome 
 Wait for active wallpaper changes to finish. Open %LOCALAPPDATA%\Programs\AtaraxiaWallpaperHelper in File Explorer and double-click Uninstall.cmd.
 
 The uninstaller removes this installation's files and registrations. It keeps downloaded wallpapers and leaves your browser settings alone. Turn off **Enable desktop wallpaper** in each browser to hide the action.
+
+## Files in the ZIP
+
+- **Setup.cmd** starts the local build and runs the installer.
+- **Build.cmd** finds the .NET Framework C# compiler and builds the helper and installer on your computer.
+- **WallpaperHost.cs** contains the C# code that handles browser requests and changes the desktop wallpaper.
+- **Installer.cs** contains the C# code that installs, upgrades, registers and removes the helper.
+- **Uninstall.cmd** is the removal script that Setup copies to the installation folder. Run the installed copy.
+- **INSTALL.md** is this guide.
+
+## Files in the installation folder
+
+Open %LOCALAPPDATA%\Programs\AtaraxiaWallpaperHelper in File Explorer to find these files.
+
+- **ataraxia-wallpaper-host.exe** runs when the browser checks the helper or asks it to set the wallpaper, then exits.
+- **com.idealland.ataraxia_wallpaper.json** tells Chrome and Edge where to find the helper and which extensions may connect.
+- **installed-files.json** records file checksums so upgrades and removal can detect changes to installed files.
+- **Installer.exe** is the locally compiled installer that Uninstall.cmd uses to remove the helper and its browser registrations.
+- **Uninstall.cmd** runs a temporary copy of Installer.exe so it can remove the installed files.
