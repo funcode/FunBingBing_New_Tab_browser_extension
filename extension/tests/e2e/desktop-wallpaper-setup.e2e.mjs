@@ -58,7 +58,7 @@ test('Setup explains permission denial and passive discovery never requests acce
     await recheck(page).focus();
     assert.ok(await link.isVisible());
     const guide = await link.evaluate(async anchor => (await fetch(anchor.href)).text());
-    assert.match(guide, /Setup\.cmd/);
+    assert.match(guide, /Setup\.cmd \/dev EXTENSION_ID/);
     assert.match(guide, /Uninstall\.cmd/);
     const release = page.locator('#desktop-wallpaper-release');
     assert.ok(await release.isVisible());

@@ -13,19 +13,22 @@ $originalLocal = $env:LOCALAPPDATA
 $windows = $env:WINDIR
 $env:LOCALAPPDATA = $root
 
-function Invoke-Installer($command, [switch] $ExpectFailure) {
-    'x' | & $command
+function Invoke-Installer($command, [switch] $ExpectFailure, [string[]] $Arguments) {
+    'x' | & $command @Arguments
     if (($LASTEXITCODE -ne 0) -ne $ExpectFailure.IsPresent) {
         throw "Unexpected exit code $LASTEXITCODE from $command"
     }
 }
 
-function Assert-Installed {
+function Assert-Installed($devId) {
     foreach ($key in $keys) {
         if ((Get-Item -LiteralPath $key).GetValue('') -ne $manifest) { throw "Wrong registration at $key" }
     }
     $data = [IO.File]::ReadAllText($manifest) | ConvertFrom-Json
     $origins = 'chrome-extension://clpkmadppffkkcmgmebemkdjdgngjdop/', 'chrome-extension://ibldkepeldldkehgclbddbaipkekadfh/'
+    if ($devId) { $origins += "chrome-extension://$devId/" }
+    $record = Get-Content -LiteralPath (Join-Path $install 'installed-files.json') -Raw | ConvertFrom-Json
+    if ($record."$hostName.json" -ne (Get-FileHash -LiteralPath $manifest).Hash) { throw 'Wrong manifest receipt' }
     if ($data.name -ne $hostName -or $data.path -ne $helper -or $data.type -ne 'stdio' -or
         (Compare-Object $origins $data.allowed_origins -CaseSensitive) -or
         ![IO.File]::Exists($helper) -or ![IO.File]::Exists($uninstall)) { throw 'Invalid installation' }
@@ -104,6 +107,28 @@ try {
     Invoke-Installer $setup
     Assert-Installed
     if (Test-Path -LiteralPath $legacy) { throw 'Left the old rc.1 uninstaller behind' }
+
+    $devId = 'abcdefghijklmnopabcdefghijklmnop'
+    $production = (Get-FileHash $manifest).Hash
+    Invoke-Installer $setup -Arguments '/dev', $devId
+    Assert-Installed $devId
+    $previous = (Get-FileHash $receipt).Hash
+    foreach ($invalid in @('/dev'), @('/dev', 'abc'), @('/dev', ('A' * 32)), @('/dev', ('q' * 32)),
+        @('/dev', $devId, 'extra'), @('/other', $devId)) {
+        Invoke-Installer $setup -Arguments $invalid -ExpectFailure
+        Assert-Installed $devId
+        if ((Get-FileHash $receipt).Hash -ne $previous) { throw 'Invalid arguments changed the installation' }
+    }
+    Invoke-Installer $setup -Arguments '/dev', 'clpkmadppffkkcmgmebemkdjdgngjdop'
+    Assert-Installed
+    $otherId = 'p' * 32
+    Invoke-Installer $setup -Arguments '/dev', $otherId
+    Assert-Installed $otherId
+    Invoke-Installer $setup
+    Assert-Installed
+    if ((Get-FileHash $manifest).Hash -ne $production) { throw 'Production manifest changed' }
+    Invoke-Installer $setup -Arguments '/dev', $devId
+    Assert-Installed $devId
 
     Push-Location $install
     try {

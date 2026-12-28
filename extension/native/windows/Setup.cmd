@@ -4,7 +4,7 @@ set "stage=%LOCALAPPDATA%\Ataraxia-%RANDOM%-%RANDOM%"
 mkdir "%stage%" || (pause & exit /b 1)
 call "%~dp0Build.cmd" "%stage%" /setup || goto failed
 copy /y "%~dp0Uninstall.cmd" "%stage%\" >nul || goto failed
-"%stage%\Setup.exe" install
+"%stage%\Setup.exe" install %*
 set "result=%errorlevel%"
 goto done
 

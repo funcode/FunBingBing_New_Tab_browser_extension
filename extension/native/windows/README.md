@@ -35,7 +35,18 @@ The check uses a disposable Chrome profile, a test-specific native host registra
 
 ## Connect the unpacked extension
 
-Load the extension unpacked from `chrome://extensions` or `edge://extensions` and copy its ID. Enter that ID for `$id` and select the corresponding browser for `$browser`.
+Load the extension unpacked from `chrome://extensions` or `edge://extensions` and copy its ID. To authorize this build alongside the published extensions, run these commands from the extension root.
+
+```powershell
+$id = Read-Host 'Unpacked extension ID'
+.\native\windows\Setup.cmd /dev $id
+```
+
+Select **Check again** in Ataraxia Setup. The [installation guide](./INSTALL.md) explains how to replace or remove the extra ID. Setup updates the installation receipt, so you can upgrade or uninstall without editing the manifest.
+
+### Register a standalone test build instead
+
+Use this alternative only when the installed helper is absent. Enter the unpacked ID for `$id` and select the corresponding browser for `$browser`.
 
 ```powershell
 $id = Read-Host 'Unpacked extension ID'

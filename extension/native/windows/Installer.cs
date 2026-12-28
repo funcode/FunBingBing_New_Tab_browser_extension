@@ -28,9 +28,18 @@ internal static class Installer
     {
         try
         {
-            if (args.Length == 1 && args[0] == "install")
+            if (args.Length > 0 && args[0] == "install")
             {
-                Install(AppDomain.CurrentDomain.BaseDirectory);
+                string devId = null;
+                if (args.Length == 3 && args[1] == "/dev" && Regex.IsMatch(args[2], @"\A[a-p]{32}\z"))
+                {
+                    devId = args[2];
+                }
+                else if (args.Length != 1)
+                {
+                    throw new ArgumentException("Usage: Setup.cmd [/dev <extension-id>]. Use 32 lowercase letters a-p.");
+                }
+                Install(AppDomain.CurrentDomain.BaseDirectory, devId);
                 Console.WriteLine("Installed in {0}. Return to Ataraxia Setup and select Check again.", Folder);
             }
             else if (args.Length == 1 && args[0] == "uninstall")
@@ -79,17 +88,23 @@ internal static class Installer
         return String.Equals(key.GetValue("") as string, ManifestPath, StringComparison.OrdinalIgnoreCase);
     }
 
-    private static void Install(string stage)
+    private static void Install(string stage, string devId)
     {
+        var origins = new List<string> {
+            "chrome-extension://clpkmadppffkkcmgmebemkdjdgngjdop/",
+            "chrome-extension://ibldkepeldldkehgclbddbaipkekadfh/"
+        };
+        if (devId != null)
+        {
+            var origin = "chrome-extension://" + devId + "/";
+            if (!origins.Contains(origin)) origins.Add(origin);
+        }
         var manifest = new {
             name = Host,
             description = "Ataraxia desktop wallpaper helper",
             path = Path.Combine(Folder, Helper),
             type = "stdio",
-            allowed_origins = new[] {
-                "chrome-extension://clpkmadppffkkcmgmebemkdjdgngjdop/",
-                "chrome-extension://ibldkepeldldkehgclbddbaipkekadfh/"
-            }
+            allowed_origins = origins
         };
         File.WriteAllText(Path.Combine(stage, Manifest), Json.Serialize(manifest));
         File.Copy(Path.Combine(stage, "Setup.exe"), Path.Combine(stage, "Installer.exe"));

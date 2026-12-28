@@ -12,6 +12,14 @@ Use the published Ataraxia extension in Chrome or Edge. You need the .NET Framew
 
 The browser starts the helper only to verify it or change the wallpaper. Windows uses the downloaded image directly. Moving or deleting that file can affect your desktop wallpaper.
 
+## Optional setup for an unpacked extension
+
+For a local build you trust, copy its ID from chrome://extensions or edge://extensions. Open a terminal in the extracted folder. Replace EXTENSION_ID below with the 32 lowercase letters shown by the browser (a through p).
+
+    .\Setup.cmd /dev EXTENSION_ID
+
+This keeps both published extensions authorized and adds that one ID for Chrome and Edge. Return to Ataraxia Setup and select **Check again**. A new /dev ID replaces the previous one. Repeat the command when upgrading to keep development access. Double-click Setup.cmd without arguments to restore access to the two published extensions only.
+
 ## Retry a failed setup
 
 - If the compiler is missing, repair the Windows .NET Framework 4.x installation. Check for csc.exe under %WINDIR%\Microsoft.NET\Framework64\v4.0.30319 or %WINDIR%\Microsoft.NET\Framework\v4.0.30319.
