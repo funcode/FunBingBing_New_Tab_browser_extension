@@ -1,0 +1,53 @@
+name: Release Windows wallpaper helper
+
+on:
+  push:
+    tags: ['wallpaper-windows-v*']
+
+jobs:
+  release:
+    if: github.event.created
+    runs-on: windows-latest
+    permissions:
+      contents: write
+    defaults:
+      run:
+        working-directory: extension
+    env:
+      ZIP: Ataraxia-Wallpaper-Windows.zip
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Package the Windows source ZIP
+        shell: powershell
+        run: .\native\windows\Package.ps1 -OutputPath $env:ZIP
+
+      - name: Test installation, upgrade and removal
+        shell: powershell
+        run: .\tests\manual\windows-wallpaper-package.ps1 -Zip $env:ZIP
+
+      - name: Publish the tested ZIP and SHA-256
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $tag = $env:GITHUB_REF_NAME
+          $version = $tag.Substring('wallpaper-windows-'.Length)
+          $hash = (Get-FileHash -LiteralPath $env:ZIP -Algorithm SHA256).Hash
+          $notes = "Download $env:ZIP, extract all files and double-click Setup.cmd. See INSTALL.md for prerequisites, upgrades and removal. Return to Ataraxia Setup and select **Check again**.`n`nSHA-256: $hash"
+          $flags = @()
+          if ($version.Contains('-')) { $flags += '--prerelease' }
+          gh release create $tag $env:ZIP --verify-tag --latest=false --title "Ataraxia Windows Wallpaper Helper $version" --notes $notes @flags
+
+      - name: Verify the public download
+        shell: pwsh
+        run: |
+          $tag = [uri]::EscapeDataString($env:GITHUB_REF_NAME)
+          $url = "$env:GITHUB_SERVER_URL/$env:GITHUB_REPOSITORY/releases/download/$tag/$env:ZIP"
+          $download = Join-Path $env:RUNNER_TEMP $env:ZIP
+          Invoke-WebRequest -Uri $url -OutFile $download -MaximumRetryCount 3 -RetryIntervalSec 5
+          if ((Get-FileHash -LiteralPath $download).Hash -ne (Get-FileHash -LiteralPath $env:ZIP).Hash) {
+              throw 'The public download differs from the tested ZIP.'
+          }

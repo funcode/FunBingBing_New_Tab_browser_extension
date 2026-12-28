@@ -50,16 +50,34 @@ Remove-Item -LiteralPath $output -Recurse
 
 If you registered both browsers, remove each registration before deleting the build directory. For the published Chrome and Edge extensions, follow the [Windows setup instructions](./INSTALL.md).
 
-## Package the Windows helper
+## Release the Windows helper
 
-From the extension root, build the source archive in Windows PowerShell.
+The [Windows release workflow](../../../.github/workflows/release-windows-wallpaper.yml) runs when you push a new `wallpaper-windows-v*` tag. Tag the reviewed commit on `plan9` that contains the workflow. The tag determines which source files ship.
+
+Run these commands from the repository root after committing your changes. Replace the example tag with a new version.
+
+```powershell
+git switch plan9
+git status --short
+$tag = 'wallpaper-windows-v0.1.0-rc.3'
+git tag $tag
+git push origin "refs/tags/$tag"
+```
+
+A suffix such as `-rc.3` creates a prerelease. A plain version such as `wallpaper-windows-v0.1.0` creates a stable release. Neither changes the repository's **Latest** release.
+
+The Windows runner packages `Ataraxia-Wallpaper-Windows.zip`, tests installation, upgrades and removal, then publishes the ZIP with its SHA-256 in the release notes. The final step downloads the public asset anonymously and checks its hash. Check the [workflow run](https://github.com/funcode/FunBingBing_New_Tab_browser_extension/actions/workflows/release-windows-wallpaper.yml) and [GitHub Releases](https://github.com/funcode/FunBingBing_New_Tab_browser_extension/releases) before announcing the release.
+
+If the download check fails, the release may already be public. Check the published file against the recorded checksum. Use a new tag for a corrected package. The workflow does not overwrite an existing release.
+
+### Test the package locally
+
+From the extension root, build and test the source archive in Windows PowerShell.
 
 ```powershell
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\native\windows\Package.ps1 -OutputPath .\Ataraxia-Wallpaper-Windows.zip
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\tests\manual\windows-wallpaper-package.ps1 -Zip .\Ataraxia-Wallpaper-Windows.zip
 ```
-
-Attach the ZIP to [GitHub Releases](https://github.com/funcode/FunBingBing_New_Tab_browser_extension/releases). Keep the development registration script and compiled binaries out of the archive.
 
 ## Protocol version 1
 
