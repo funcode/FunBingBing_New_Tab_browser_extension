@@ -35,7 +35,7 @@ try {
     foreach ($version in 'first build', 'upgrade') {
         $source = Join-Path $root $version
         Expand-Archive -LiteralPath $Zip -DestinationPath $source
-        $expected = 'Installer.cs', 'WallpaperHost.cs', 'Setup.cmd', 'Uninstall.cmd', 'INSTALL.md'
+        $expected = 'Installer.cs', 'WallpaperHost.cs', 'Setup.cmd', 'Build.cmd', 'Uninstall.cmd', 'INSTALL.md'
         if (Compare-Object $expected (Get-ChildItem -LiteralPath $source -Force).Name) { throw 'Unexpected ZIP contents' }
         $path = Join-Path $source 'Installer.cs'
         $text = [IO.File]::ReadAllText($path).Replace('com.idealland.ataraxia_wallpaper', $hostName)
@@ -44,6 +44,10 @@ try {
         $setup = Join-Path $source 'Setup.cmd'
         $cs = Join-Path $source 'WallpaperHost.cs'
         if ($version -eq 'first build') {
+            $output = Join-Path $root 'helper only'
+            & (Join-Path $source 'Build.cmd') $output
+            if ($LASTEXITCODE -or !(Test-Path -LiteralPath (Join-Path $output 'ataraxia-wallpaper-host.exe')) -or
+                (Test-Path -LiteralPath (Join-Path $output 'Setup.exe'))) { throw 'Unexpected standalone build' }
             Add-Content -LiteralPath $cs -Value 'internal class EarlierBuild {}'
         } else {
             $before = (Get-FileHash $helper).Hash

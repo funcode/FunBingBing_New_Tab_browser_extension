@@ -4,9 +4,13 @@ Run the following commands from the extension root in Windows PowerShell. The bu
 
 ```powershell
 $output = Join-Path $env:TEMP "ataraxia-wallpaper-$([Guid]::NewGuid())"
-$helper = powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\native\windows\Build-Helper.ps1 -OutputDirectory $output
+.\native\windows\Build.cmd $output
+if ($LASTEXITCODE) { throw 'Helper build failed' }
+$helper = Join-Path $output 'ataraxia-wallpaper-host.exe'
 node .\tests\manual\windows-wallpaper-host.mjs $helper
 ```
+
+`Build.cmd` creates the output directory and compiles only the helper. `Setup.cmd` calls the same script with the `/setup` argument to compile `Setup.exe` in its staging directory too.
 
 Run the controlled display checks from PowerShell 7 or Windows PowerShell. The command starts Windows PowerShell explicitly because the assembly references target .NET Framework. The checks cover Fill already being set, a Fill error, a display error, disconnected monitors, and a closed connection before acceptance without changing the desktop.
 

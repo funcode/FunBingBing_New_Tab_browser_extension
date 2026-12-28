@@ -3,6 +3,7 @@ import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { buildHelper } from './windows-wallpaper-build.mjs';
 import { DESKTOP_WALLPAPER_AVAILABLE as hint } from '../../src/helpers/desktop-wallpaper-availability.js';
 import * as h from '../e2e/harness.mjs';
 
@@ -45,7 +46,7 @@ function prepare() {
   replaceInFile(path.join(extension, 'src', 'worker', 'native-wallpaper.js'),
     "'com.idealland.ataraxia_wallpaper'", JSON.stringify(host));
 
-  for (const file of ['WallpaperHost.cs', 'Build-Helper.ps1', 'Register-DevelopmentHost.ps1']) {
+  for (const file of ['WallpaperHost.cs', 'Build.cmd', 'Register-DevelopmentHost.ps1']) {
     fs.copyFileSync(path.join(native, file), path.join(temp, file));
   }
   replaceInFile(path.join(temp, 'Register-DevelopmentHost.ps1'),
@@ -63,7 +64,7 @@ function prepare() {
                     }
                     return "applied";
                 }, WatchConnection)`);
-  return powershell(path.join(temp, 'Build-Helper.ps1'), '-OutputDirectory', temp);
+  return buildHelper(temp);
 }
 
 async function launch(helper) {

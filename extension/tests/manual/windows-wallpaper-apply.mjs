@@ -3,6 +3,7 @@ import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { buildHelper } from './windows-wallpaper-build.mjs';
 import * as h from '../e2e/harness.mjs';
 
 assert.equal(process.platform, 'win32', 'Run this check on the Windows desktop to be tested.');
@@ -37,7 +38,7 @@ function register(helper, remove = false) {
 function buildGatedHelper() {
   const files = path.join(temp, 'gated');
   fs.mkdirSync(files);
-  fs.copyFileSync(path.join(native, 'Build-Helper.ps1'), path.join(files, 'Build-Helper.ps1'));
+  fs.copyFileSync(path.join(native, 'Build.cmd'), path.join(files, 'Build.cmd'));
   const source = fs.readFileSync(path.join(native, 'WallpaperHost.cs'), 'utf8');
   const marker = 'reply(Accepted);';
   assert.equal(source.split(marker).length, 2, 'Find the single acceptance reply in the real helper.');
@@ -48,7 +49,7 @@ function buildGatedHelper() {
                     System.Threading.Thread.Sleep(25);
                 }`;
   fs.writeFileSync(path.join(files, 'WallpaperHost.cs'), source.replace(marker, marker + '\n                ' + gate));
-  return powershell(path.join(files, 'Build-Helper.ps1'), '-OutputDirectory', files);
+  return buildHelper(files);
 }
 
 function assertApplied(file) {
@@ -61,7 +62,7 @@ function assertApplied(file) {
 }
 
 try {
-  const helper = powershell(path.join(native, 'Build-Helper.ps1'), '-OutputDirectory', temp);
+  const helper = buildHelper(native, temp);
   const gated = buildGatedHelper();
   await h.start({ downloads: true, nativeMessaging: true, headed: true });
   const first = h.day(0, 'NativeApply', '#207050');

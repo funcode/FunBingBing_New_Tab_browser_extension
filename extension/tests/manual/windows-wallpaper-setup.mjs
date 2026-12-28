@@ -3,6 +3,7 @@ import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { buildHelper } from './windows-wallpaper-build.mjs';
 import { DESKTOP_WALLPAPER_AVAILABLE as hint } from '../../src/helpers/desktop-wallpaper-availability.js';
 import * as h from '../e2e/harness.mjs';
 
@@ -49,10 +50,10 @@ function unregister() {
 }
 
 try {
-  const compiled = powershell('Build-Helper.ps1', '-OutputDirectory', temp);
+  const compiled = buildHelper(nativeDir, temp);
   const real = path.join(temp, `ataraxia-host-${process.pid}.exe`);
   fs.renameSync(compiled, real);
-  const source = path.join(temp, 'SilentHost.cs');
+  const source = path.join(temp, 'WallpaperHost.cs');
   const silent = path.join(temp, `ataraxia-silent-${process.pid}.exe`);
   const trace = path.join(temp, 'silent-host-launches.txt');
   fs.writeFileSync(source, `using System;
@@ -65,8 +66,8 @@ class SilentHost {
         Console.OpenStandardInput().CopyTo(Stream.Null);
     }
 }`);
-  const compiler = path.join(process.env.WINDIR, 'Microsoft.NET', 'Framework64', 'v4.0.30319', 'csc.exe');
-  execFileSync(compiler, ['/nologo', '/target:exe', `/out:${silent}`, source], { windowsHide: true });
+  fs.copyFileSync(path.join(nativeDir, 'Build.cmd'), path.join(temp, 'Build.cmd'));
+  fs.renameSync(buildHelper(temp), silent);
 
   await h.start({ nativeMessaging: true });
   const image = h.day(0, 'NativeSetup', '#207050');

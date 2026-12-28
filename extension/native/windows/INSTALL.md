@@ -6,7 +6,7 @@ Use the published Ataraxia extension in Chrome or Edge. You need the .NET Framew
 
 1. Open [GitHub Releases](https://github.com/funcode/FunBingBing_New_Tab_browser_extension/releases). Under **Assets**, download `Ataraxia-Wallpaper-Windows.zip`.
 2. Choose **Extract All** in File Explorer. Use a new folder for each release.
-3. Wait for any wallpaper change to finish. In the extracted folder, double-click `Setup.cmd`. It compiles the helper and installer locally. Run setup without administrator privileges.
+3. Wait for any wallpaper change to finish. In the extracted folder, double-click `Setup.cmd`. It runs `Build.cmd` to compile the helper and installer locally. Run setup without administrator privileges.
 4. When setup reports success, you can delete the extracted folder. Setup installs the helper and its uninstaller in `%LOCALAPPDATA%\Programs\AtaraxiaWallpaperHelper` and registers the helper for both browsers.
 5. In each browser you use, return to Ataraxia **Setup** and select **Check again**. Allow native messaging when prompted. Turn on **Enable desktop wallpaper** if it is off. Look for **The desktop wallpaper helper is verified.**
 
