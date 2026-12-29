@@ -5,6 +5,9 @@ on:
     - cron: '0 17 * * *' # Runs at 17:00 UTC, which is 01:00 UTC+8
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   update-bing-data:
     runs-on: ubuntu-latest
