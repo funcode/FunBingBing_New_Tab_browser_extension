@@ -203,13 +203,10 @@ async function initWallpaper({ reconnect = false } = {}) {
 	const refreshed = chrome.runtime.sendMessage({ type: 'refreshWallpaperCatalog' }).catch((err) => {
 		console.debug('Wallpaper catalog refresh unavailable:', err);
 	});
-	const quoteSync = syncQuotes({ reconnect }).catch((err) => console.error('Quote sync failed:', err));
+	syncQuotes({ reconnect }).catch((err) => console.error('Quote sync failed:', err));
 	const controller = await wallpaperControllerReady;
 	await controller.initialize();
 	await refreshed;
-	// A lease denied against the catalog at start is requested again once the
-	// refresh has committed, e.g. the first catalog after installation.
-	quoteSync.then((granted) => granted || syncQuotes()).catch((err) => console.error('Quote sync failed:', err));
 	await controller.catalogRefreshed();
 }
 
@@ -394,19 +391,13 @@ async function scrapeQuoteOfTheDay() {
 	}
 }
 
-// Only the page holding the worker's quote lease scrapes Bing's quote. The
-// worker stores it, falls back to qotd_url for dates still missing, and
-// broadcasts quotesUpdated. Quote work never delays the wallpaper. After a
-// reconnect the worker may bypass one active backoff window. Resolves to
-// whether a lease was granted.
 async function syncQuotes({ reconnect = false } = {}) {
-	const lease = await chrome.runtime.sendMessage({ type: 'requestQuoteLease', reconnect });
-	if (!lease?.granted) return false;
-	const quote = lease.scrape ? await scrapeQuoteOfTheDay() : null;
-	// The quote renders only once the worker accepts and stores it.
-	// An empty result still lets the worker try the qotd_url fallback.
+	const leaseRequest = chrome.runtime.sendMessage({ type: 'requestQuoteLease', reconnect });
+	chrome.runtime.sendMessage({ type: 'syncRemoteQuotes' }).catch((err) => console.error('Remote quote sync failed:', err));
+	const lease = await leaseRequest;
+	if (!lease?.granted) return;
+	const quote = await scrapeQuoteOfTheDay();
 	await chrome.runtime.sendMessage({ type: 'syncQuotesForImages', date: lease.date, token: lease.token, quote });
-	return true;
 }
 
 function setContents(image) {

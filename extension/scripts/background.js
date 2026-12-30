@@ -81,8 +81,13 @@ function afterMigration(task) {
 	return migrated.then(task);
 }
 
+async function refreshCatalog(options) {
+	await afterMigration(() => catalogService.refresh(options));
+	quoteService.prune().catch(error => console.error("Quote pruning failed:", error));
+}
+
 function refreshCatalogInBackground(options) {
-	afterMigration(() => catalogService.refresh(options)).catch((error) => {
+	refreshCatalog(options).catch((error) => {
 		console.error("Wallpaper catalog refresh failed:", error);
 	});
 }
@@ -142,7 +147,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   if (message && message.type === "refreshWallpaperCatalog") {
     // Image work is derived from the committed catalog without waiting for this refresh.
     reconcileImagesInBackground({ reconnect: message.reconnect === true });
-    afterMigration(() => catalogService.refresh({ reconnect: message.reconnect === true })).then(
+    refreshCatalog({ reconnect: message.reconnect === true }).then(
       () => sendResponse({ ok: true }),
       (error) => {
         console.error("Wallpaper catalog refresh failed:", error);
@@ -160,6 +165,14 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
         sendResponse({ ok: false, error: error.message });
       }
     );
+    return true;
+  }
+
+  if (message && message.type === "syncRemoteQuotes") {
+    afterMigration(() => quoteService.syncRemote()).then(sendResponse, (error) => {
+      console.error("Remote quote sync failed:", error);
+      sendResponse({ ok: false, error: error.message });
+    });
     return true;
   }
 

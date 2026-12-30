@@ -556,7 +556,6 @@ describe('new tab page scripts', () => {
     await page.settled(() => page.messages.some(message => message.type === 'syncQuotesForImages'));
 
     assert.deepStrictEqual(page.fetched.filter(url => url.includes('quote%20of%20the%20day')).length, 1);
-    // The scrape fails in this harness, so the worker is left to its qotd_url fallback.
     assert.deepStrictEqual(page.messages.find(message => message.type === 'syncQuotesForImages'),
       { type: 'syncQuotesForImages', date: TARGET, token: 'lease-token', quote: null });
   });
@@ -624,27 +623,25 @@ describe('new tab page scripts', () => {
     assert.strictEqual(page.element('quote-text').textContent, '“Accepted quote”');
   });
 
-  it('requests the quote lease again once the catalog refresh completes when the first request was denied', async () => {
-    let requests = 0;
+  it('checks the feed once even if Bing is already cached, without retrying on catalog refresh', async () => {
     const page = await openNewTab({
-      quotes: message => (message.type === 'requestQuoteLease'
-        ? (++requests === 1 ? { granted: false } : { granted: true, date: TARGET, token: 'lease-token', scrape: false })
-        : { ok: true, updatedDates: [] })
+      local: { [CATALOG_KEY]: catalog() },
+      quotes: message => message.type === 'requestQuoteLease' ? { granted: false } : { ok: true }
     });
 
-    await page.settled(() => page.messages.some(message => message.type === 'syncQuotesForImages'));
-
+    await page.settled(() => page.messages.some(message => message.type === 'requestQuoteLease'));
+    await new Promise(resolve => setTimeout(resolve, 20));
     const types = page.messages.map(message => message.type);
-    assert.ok(types.indexOf('refreshWallpaperCatalog') < types.lastIndexOf('requestQuoteLease'));
-    assert.deepStrictEqual(page.messages.find(message => message.type === 'syncQuotesForImages'),
-      { type: 'syncQuotesForImages', date: TARGET, token: 'lease-token', quote: null });
+    assert.strictEqual(types.filter(type => type === 'syncRemoteQuotes').length, 1);
+    assert.strictEqual(types.filter(type => type === 'requestQuoteLease').length, 1);
+    assert.ok(!types.includes('syncQuotesForImages'));
   });
 
   it('does not request the quote lease again after the refresh when the first request was granted', async () => {
     const page = await openNewTab({
       local: { [CATALOG_KEY]: catalog() },
       quotes: message => (message.type === 'requestQuoteLease'
-        ? { granted: true, date: TARGET, token: 'lease-token', scrape: false }
+        ? { granted: true, date: TARGET, token: 'lease-token', scrape: true }
         : { ok: true, updatedDates: [] })
     });
 

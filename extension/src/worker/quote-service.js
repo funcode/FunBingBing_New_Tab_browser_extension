@@ -1,34 +1,16 @@
-/**
- * Service-worker quote owner: the only writer of the context's quote cache and
- * quote scrape lease. A page scrapes Bing's quote HTML only while it holds a
- * lease; the worker validates its submission, falls back to the shared
- * `qotd_url` sync setting for dates still missing, and notifies pages.
- *
- * Quote dates come only from the committed catalog. Quote work never reads or
- * writes the display state.
- */
-
+import { addDays, getZhCnTargetDate } from '../helpers/date.js';
 import {
   grantQuoteLease,
-  hasActiveLease,
   isValidQuoteSubmission,
-  recordQuoteAttempt,
-  releaseQuoteLease
+  nextQuoteRetry,
+  recordQuoteAttempt
 } from '../helpers/quote-lease.js';
 import { validateUrlSetting } from '../helpers/migration.js';
 import { getNavigableDates } from '../helpers/retention.js';
 import { STORAGE_KEYS } from './storage-keys.js';
 
 export const QUOTE_SLOTS = 8;
-const FALLBACK_MAX_BYTES = 64 * 1024;
-
-/**
- * Up to eight committed current and historical dates, latest first: the
- * navigable dates. Future entries never take part in quote synchronization.
- */
-function quoteDates(catalog) {
-  return getNavigableDates(catalog, catalog.refreshState.date).slice(0, QUOTE_SLOTS);
-}
+const REMOTE_MAX_BYTES = 64 * 1024;
 
 function quoteLink(link, source) {
   if (typeof link === 'string' && link.startsWith('/search')) {
@@ -53,35 +35,35 @@ export function normalizeQuote(raw) {
     return null;
   }
   const cleaned = text.trim().replace(/^["'“”‘’]+/, '').replace(/["'“”‘’]+$/, '').trim();
-  if (!cleaned) {
+  if (!cleaned || /[\uD800-\uDFFF]/u.test(source)) {
     return null;
   }
   return { text: cleaned, source: source.trim(), caption: caption.trim(), link: quoteLink(link, source.trim()) };
 }
 
-// A blank caption is recovered like a missing quote (ADR-0014).
-function needsQuote(quote) {
-  return !quote || !quote.caption;
+function sameIdentity(a, b) {
+  return a?.text === b.text && a.source === b.source;
 }
 
-function missingDates(quotes, dates) {
-  return dates.filter(date => needsQuote(normalizeQuote(quotes[date])));
+function updateQuote(quotes, date, quote) {
+  const cached = quotes[date];
+  if (sameIdentity(cached, quote) && cached.caption === quote.caption && cached.link === quote.link) {
+    return false;
+  }
+  quotes[date] = quote;
+  return true;
 }
 
-// A captioned candidate wins; an unusable one never replaces a cached quote.
-function chooseQuote(cached, candidates) {
-  const usable = candidates.filter(Boolean);
-  return usable.find(quote => quote.caption) || cached || usable[0] || null;
+function recentDates(today) {
+  return Array.from({ length: QUOTE_SLOTS }, (_, i) => addDays(today, -i));
 }
 
-function isSameQuote(a, b) {
-  return Boolean(a && b) && a.text === b.text && a.source === b.source &&
-    a.caption === b.caption && a.link === b.link;
-}
-
-export function pruneQuotes(quotes) {
-  for (const date of Object.keys(quotes).sort().reverse().slice(QUOTE_SLOTS)) {
-    delete quotes[date];
+export function pruneQuotes(quotes, today, navigable = []) {
+  const recent = today ? recentDates(today) : [];
+  const priority = new Set([...recent, ...navigable].filter(day => quotes[day]));
+  const dates = new Set([...priority, ...Object.keys(quotes).sort().reverse()]);
+  for (const day of [...dates].slice(Math.max(QUOTE_SLOTS, priority.size))) {
+    delete quotes[day];
   }
 }
 
@@ -98,7 +80,7 @@ async function readBounded(response, limit) {
     size += value.byteLength;
     if (size > limit) {
       await reader.cancel();
-      throw new Error('Quote fallback response exceeds 64 KiB');
+      throw new Error('Quote feed response exceeds 64 KiB');
     }
     text += decoder.decode(value, { stream: true });
   }
@@ -112,6 +94,7 @@ async function readBounded(response, limit) {
  * @param {typeof fetch} deps.fetch
  * @param {() => string} deps.generateToken - Called only for a granted lease
  * @param {() => number} [deps.now]
+ * @param {() => string} [deps.getTargetDate]
  * @param {(message: Object) => void} [deps.broadcast]
  * @param {{warn: Function}} [deps.log]
  */
@@ -122,6 +105,7 @@ export function createQuoteService({
   fetch: fetchImpl,
   generateToken,
   now = Date.now,
+  getTargetDate = getZhCnTargetDate,
   broadcast = () => {},
   log = console
 }) {
@@ -136,160 +120,184 @@ export function createQuoteService({
 
   async function readDates() {
     const { catalog } = await catalogService.read();
-    return quoteDates(catalog);
+    return getNavigableDates(catalog, catalog.refreshState.date);
   }
 
   async function readQuoteState() {
     const stored = await storage.get([STORAGE_KEYS.quoteState, STORAGE_KEYS.quoteLease]);
-    const quotes = stored[STORAGE_KEYS.quoteState]?.quotes;
-    return {
-      quotes: quotes && typeof quotes === 'object' ? quotes : {},
-      lease: stored[STORAGE_KEYS.quoteLease] ?? null
-    };
+    const storedState = stored[STORAGE_KEYS.quoteState];
+    const state = storedState && typeof storedState === 'object' ? storedState : {};
+    if (!state.quotes || typeof state.quotes !== 'object') {
+      state.quotes = {};
+    }
+    return { state, lease: stored[STORAGE_KEYS.quoteLease] };
   }
 
-  // Any failure leaves the cached quotes as they are.
-  async function fetchFallbackQuotes() {
-    const { qotd_url: url } = await syncStorage.get('qotd_url');
-    if (!validateUrlSetting(url)) {
-      return {};
+  function prune() {
+    return serialize(async () => {
+      const { state } = await readQuoteState();
+      const count = Object.keys(state.quotes).length;
+      if (count <= QUOTE_SLOTS) {
+        return;
+      }
+      const dates = await readDates();
+      pruneQuotes(state.quotes, getTargetDate(), dates);
+      if (Object.keys(state.quotes).length < count) {
+        await storage.set({ [STORAGE_KEYS.quoteState]: state });
+      }
+    });
+  }
+
+  async function commit(state, lease, updatedDates) {
+    const writes = {};
+    if (state) {
+      writes[STORAGE_KEYS.quoteState] = state;
     }
+    if (lease) {
+      writes[STORAGE_KEYS.quoteLease] = lease;
+    }
+    await storage.set(writes);
+    if (updatedDates.length) {
+      broadcast({ type: 'quotesUpdated', updatedDates });
+    }
+    return { ok: true, updatedDates };
+  }
+
+  function requestLease({ reconnect = false } = {}) {
+    return serialize(async () => {
+      const { state, lease } = await readQuoteState();
+      const date = getTargetDate();
+      const cached = normalizeQuote(state.quotes[date]);
+      if (cached?.source && cached.caption) {
+        return { granted: false };
+      }
+      const time = now();
+      const grant = grantQuoteLease(lease, date, time, generateToken, reconnect ? time : 0);
+      if (!grant.granted) {
+        return { granted: false };
+      }
+      await storage.set({ [STORAGE_KEYS.quoteLease]: grant.state });
+      return { granted: true, date, token: grant.state.token, scrape: true };
+    });
+  }
+
+  function submit({ date, token, quote }) {
+    return serialize(async () => {
+      const { state, lease } = await readQuoteState();
+      const dates = Object.keys(state.quotes).length >= QUOTE_SLOTS ? await readDates() : [];
+      const time = now();
+      if (date !== getTargetDate() || !isValidQuoteSubmission(lease, { date, token }, time)) {
+        return { ok: false, rejected: true };
+      }
+      const scraped = normalizeQuote(quote);
+      const cached = normalizeQuote(state.quotes[date]);
+      const updatedDates = [];
+      let result = 'failed';
+      if (scraped?.source && (state.remotePartialDate !== date || sameIdentity(cached, scraped))) {
+        result = scraped.caption ? 'complete' : 'blank';
+        if (updateQuote(state.quotes, date, scraped)) {
+          updatedDates.push(date);
+          pruneQuotes(state.quotes, date, dates);
+        }
+      }
+      return commit(updatedDates.length ? state : null, recordQuoteAttempt(lease, result, time), updatedDates);
+    });
+  }
+
+  async function fetchRemote(url) {
     try {
       const response = await fetchImpl(url, { credentials: 'omit', cache: 'no-store', redirect: 'error' });
       if (!response.ok) {
         throw new Error(`HTTP ${response.status}`);
       }
-      const payload = JSON.parse(await readBounded(response, FALLBACK_MAX_BYTES));
+      const payload = JSON.parse(await readBounded(response, REMOTE_MAX_BYTES));
       if (!payload || typeof payload !== 'object' || Array.isArray(payload)) {
-        throw new Error('Quote fallback payload is not an object');
+        throw new Error('Quote feed payload is not an object');
       }
       return payload;
     } catch (error) {
-      log.warn('[quotes] Quote fallback failed', error);
-      return {};
+      log.warn('[quotes] Quote feed failed', error);
+      return null;
     }
   }
 
-  /**
-   * Grant a 60-second scrape lease for the latest committed date when no lease
-   * is active and a committed date needing a quote is out of its own backoff
-   * window. A reconnect may bypass one active window of each such date.
-   *
-   * @param {{reconnect?: boolean}} [options]
-   * @returns {Promise<{granted: false}|{granted: true, date: string, token: string, scrape: boolean}>}
-   *   `scrape` tells the holder whether the latest date itself is attempted with Bing's quote
-   */
-  function requestLease({ reconnect = false } = {}) {
+  async function syncDate(date) {
+    const { qotd_url: url } = await syncStorage.get('qotd_url');
+    const skipped = { ok: true, updatedDates: [] };
+    if (!validateUrlSetting(url)) {
+      return skipped;
+    }
+    const { state } = await serialize(readQuoteState);
+    if (state.remoteVerifiedDate === date ||
+        (state.remoteRetry?.date === date && now() < state.remoteRetry.nextRetryAt)) {
+      return skipped;
+    }
+
+    const remote = await fetchRemote(url);
     return serialize(async () => {
-      const dates = await readDates();
-      const { quotes, lease } = await readQuoteState();
-      const missing = missingDates(quotes, dates);
-      if (missing.length === 0) {
-        return { granted: false };
+      const { state, lease } = await readQuoteState();
+      const dates = remote ? await readDates() : [];
+      const settings = await syncStorage.get('qotd_url');
+      if (date !== getTargetDate() || url !== settings.qotd_url) {
+        return skipped;
       }
-      const date = dates[0];
-      const { granted, state, dueDates } = grantQuoteLease(lease, date, missing, now(), generateToken, reconnect ? now() : 0);
-      if (!granted) {
-        return { granted: false };
+      if (!remote) {
+        const retry = state.remoteRetry?.date === date ? state.remoteRetry : null;
+        state.remoteRetry = { date, ...nextQuoteRetry(retry, now()) };
+        await storage.set({ [STORAGE_KEYS.quoteState]: state });
+        return { ok: false, updatedDates: [] };
       }
-      await storage.set({ [STORAGE_KEYS.quoteLease]: state });
-      return { granted: true, date, token: state.token, scrape: dueDates.includes(date) };
+
+      const recent = recentDates(date);
+      const updatedDates = [];
+      let released;
+      for (const day of new Set([...recent, ...dates])) {
+        const quote = normalizeQuote(remote[day]);
+        const cached = normalizeQuote(state.quotes[day]);
+        if (day > date || !quote || (!quote.source && (day === date || cached?.source))) {
+          continue;
+        }
+        if (day === date) {
+          if (quote.caption) {
+            state.remoteVerifiedDate = date;
+            delete state.remotePartialDate;
+          } else {
+            state.remotePartialDate = date;
+          }
+        }
+        if (!quote.caption && sameIdentity(cached, quote)) {
+          quote.caption = cached.caption;
+        }
+        if (day === date && quote.caption && lease?.date === date) {
+          released = recordQuoteAttempt(lease, 'complete', now());
+        }
+        if (updateQuote(state.quotes, day, quote)) {
+          updatedDates.push(day);
+        }
+      }
+      if (state.remoteVerifiedDate === date) {
+        delete state.remoteRetry;
+      } else {
+        state.remoteRetry = { date, retryLevel: 0, nextRetryAt: now() + 30 * 60_000 };
+      }
+      pruneQuotes(state.quotes, date, dates);
+      return commit(state, released, updatedDates.filter(day => state.quotes[day]));
     });
   }
 
-  // Fill the dates still needing a quote from `candidatesFor(day)` and return
-  // the dates whose quote changed.
-  function mergeQuotes(quotes, dates, candidatesFor) {
-    const updatedDates = [];
-    for (const day of dates) {
-      const cached = normalizeQuote(quotes[day]);
-      if (!needsQuote(cached)) {
-        continue;
-      }
-      const next = chooseQuote(cached, candidatesFor(day));
-      if (next && !isSameQuote(next, cached)) {
-        quotes[day] = next;
-        updatedDates.push(day);
-      }
+  let inFlight;
+  function syncRemote() {
+    const date = getTargetDate();
+    if (inFlight?.date !== date) {
+      const task = syncDate(date).finally(() => {
+        if (inFlight?.task === task) {
+          inFlight = null;
+        }
+      });
+      inFlight = { date, task };
     }
-    pruneQuotes(quotes);
-    return updatedDates;
+    return inFlight.task;
   }
 
-  async function commit(quotes, updatedDates, lease) {
-    const writes = {};
-    if (updatedDates.length > 0) {
-      writes[STORAGE_KEYS.quoteState] = { quotes };
-    }
-    if (lease) {
-      writes[STORAGE_KEYS.quoteLease] = lease;
-    }
-    if (Object.keys(writes).length > 0) {
-      await storage.set(writes);
-    }
-    if (updatedDates.length > 0) {
-      broadcast({ type: 'quotesUpdated', updatedDates });
-    }
-  }
-
-  /**
-   * Accept the lease holder's scraped quote, or its empty result, for the
-   * lease date. The scrape commits at once. Committed dates still missing a
-   * quote then fall back to qotd_url; a lease still held through the fallback
-   * is revalidated before that commit. Filling the lease date, by either
-   * commit, clears the lease. Each date keeps its own retries: a filled date
-   * resets them, and the fallback backs off each date it leaves missing.
-   *
-   * @param {{date: string, token: string, quote: Object|null}} submission
-   * @returns {Promise<{ok: false, rejected: true}|{ok: true, updatedDates: string[]}>}
-   */
-  async function submit({ date, token, quote }) {
-    const scraped = normalizeQuote(quote);
-    const fillsTarget = (quotes, updatedDates) =>
-      updatedDates.includes(date) && !needsQuote(normalizeQuote(quotes[date]));
-
-    const first = await serialize(async () => {
-      const { quotes, lease } = await readQuoteState();
-      if (!isValidQuoteSubmission(lease, { date, token }, now())) {
-        return null;
-      }
-      const dates = await readDates();
-      const updatedDates = mergeQuotes(quotes, dates, day => [day === date ? scraped : null]);
-      const missing = missingDates(quotes, dates);
-      const complete = missing.length === 0;
-      const released = complete || fillsTarget(quotes, updatedDates);
-      await commit(quotes, updatedDates, released ? releaseQuoteLease(lease, missing) : null);
-      return { updatedDates, released, complete };
-    });
-    if (!first) {
-      return { ok: false, rejected: true };
-    }
-    if (first.complete) {
-      return { ok: true, updatedDates: first.updatedDates };
-    }
-
-    const remote = await fetchFallbackQuotes();
-    return serialize(async () => {
-      const { quotes, lease } = await readQuoteState();
-      // A lease that expired or was replaced during the fallback cannot commit.
-      if (!first.released && !isValidQuoteSubmission(lease, { date, token }, now())) {
-        return { ok: false, rejected: true };
-      }
-      const dates = await readDates();
-      const updatedDates = mergeQuotes(quotes, dates, day => [normalizeQuote(remote[day])]);
-      const missing = missingDates(quotes, dates);
-      let next = null;
-      if (!first.released) {
-        next = releaseQuoteLease(recordQuoteAttempt(lease, missing, now()), missing);
-      } else if (!hasActiveLease(lease, now())) {
-        // Released by the scrape commit; a lease granted since then records
-        // its own attempt.
-        next = recordQuoteAttempt(lease, missing, now());
-      }
-      await commit(quotes, updatedDates, next);
-      return { ok: true, updatedDates: [...first.updatedDates, ...updatedDates] };
-    });
-  }
-
-  return { requestLease, submit };
+  return { requestLease, submit, syncRemote, prune };
 }

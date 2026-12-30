@@ -439,7 +439,7 @@ describe('service worker wallpaper pipeline in the loaded extension', () => {
     assert.strictEqual(stored.refreshState.sources.model.retryLevel, 1, 'the new date restarted the model sequence');
     const quoteState = await readLocal(QUOTE_LEASE_KEY);
     assert.deepStrictEqual([quoteState.date, quoteState.retries[tomorrow.date].retryLevel], [tomorrow.date, 1]);
-    assert.strictEqual(quoteState.retries[A.date].retryLevel, 3, 'the new date leaves the earlier quote date sequence alone');
+    assert.strictEqual(quoteState.retries[A.date], undefined, 'Bing retries expire at the date change');
     assert.strictEqual(stored.refreshState.imageFailures[replacement.urls.ultraHighDef].retryLevel, 1,
       'the date change leaves the image sequence alone');
   });
@@ -491,12 +491,11 @@ describe('service worker wallpaper pipeline in the loaded extension', () => {
     assert.strictEqual(stored.entries[missing.date].imageId, missing.imageId, 'a missing historical date is added');
     assert.deepStrictEqual([stored.entries[B.date].imageId, stored.entries[B.date].description], [B.imageId, 'Stale description']);
 
-    // Only the committed candidate schedules trivia; quote work follows the committed dates.
     await eventually(() => triviaIds.includes(missing.triviaId));
     await pause(300);
     assert.deepStrictEqual(triviaIds, [missing.triviaId]);
     const lease = await sendMessage({ type: 'requestQuoteLease' });
-    assert.deepStrictEqual([lease.granted, lease.date], [true, A.date]);
+    assert.deepStrictEqual([lease.granted, lease.date], [true, tomorrow.date]);
   });
 
   it('a delayed trivia result never mutates an entry whose triviaId changed, and survives a rollover that keeps the triviaId', async () => {

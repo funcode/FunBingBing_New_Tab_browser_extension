@@ -12,7 +12,7 @@ import {
   cachedUrls, catalogOf, closeTarget, computedBackground, context, day, decodeIsHeld, finish, final,
   headline, headlineIs, holdNextDecode, identityOf, inlineBackground, launch, migrationPhase, next, openIncognitoNewTab,
   openNewTab, preview, previous, readDisplayState, readLocal, releaseDecode, seed, showsFinal, snapshotOf, start,
-  updatingText, worker, workerCaches, sendMessage
+  updatingText, worker, workerCaches, sendMessage, deferred, imageOfTheDayResponse, serveMetadata
 } from './harness.mjs';
 
 const A = day(0, 'Target', '#a03020');
@@ -422,6 +422,57 @@ describe('new tab page in the loaded extension', () => {
     } finally {
       await page?.close();
       await context.setOffline(false);
+    }
+  });
+
+  it('caches today before the catalog rolls over and corrects the visible quote when the feed catches up', async () => {
+    const url = 'https://quotes.example/recent.json';
+    const yesterday = { text: 'Yesterday', source: 'Y', caption: 'Y bio' };
+    await seed({
+      days: [B, C], targetDate: B.date, displayState: snapshotOf(B, BOOT_PREVIEW, COMMITTED_AT - DAY),
+      cached: [final(B), preview(A), final(A)],
+      local: { [QUOTE_STATE_KEY]: { quotes: { [B.date]: yesterday } } },
+      sync: { enable_uhd_wallpaper: 'yes', qotd_url: url }
+    });
+    await serveImages();
+    const catalog = deferred();
+    const feed = deferred();
+    let requests = 0;
+    await serveMetadata('imageOfTheDay', () => catalog.promise);
+    await serveMetadata('archive', () => 503);
+    await serveMetadata('model', () => 503);
+    await context.route(BING_QUOTE_PAGE, route => route.fulfill({
+      contentType: 'text/html',
+      body: '<div class="qotd_quote">Bing today</div><div class="qotd_author">A</div>'
+    }));
+    await context.route(url, async route => {
+      requests++;
+      await feed.promise;
+      await route.fulfill({ json: {
+        [A.date]: { text: 'Verified today', source: 'B', caption: 'B bio' },
+        [C.date]: { text: 'Recovered history', source: 'C', caption: 'C bio' }
+      } }).catch(() => {});
+    });
+    const page = await openNewTab();
+    try {
+      await eventually(async () => (await readLocal(QUOTE_STATE_KEY)).quotes[A.date]?.text === 'Bing today',
+        'today must be cached before either the catalog or remote feed responds');
+      catalog.resolve(imageOfTheDayResponse([A, B, C]));
+      await displayStateWhen(page, snapshot => snapshot?.date === A.date);
+      await page.waitForFunction(() => document.getElementById('quote-text').textContent === '“Bing today”');
+      feed.resolve();
+      await page.waitForFunction(() => document.getElementById('quote-text').textContent === '“Verified today”');
+      assert.strictEqual(await page.locator('#quote-caption').textContent(), 'B bio');
+      const { quotes } = await readLocal(QUOTE_STATE_KEY);
+      assert.strictEqual(quotes[B.date].text, yesterday.text);
+      assert.strictEqual(quotes[C.date].text, 'Recovered history');
+      assert.strictEqual(requests, 1);
+      assert.deepStrictEqual(page.errors, []);
+    } finally {
+      catalog.resolve(503);
+      feed.resolve();
+      await page.close();
+      await context.unrouteAll({ behavior: 'ignoreErrors' });
     }
   });
 

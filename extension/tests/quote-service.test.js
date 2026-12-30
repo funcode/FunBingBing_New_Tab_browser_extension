@@ -11,7 +11,7 @@ const YESTERDAY = addDays(TARGET, -1);
 const TOMORROW = addDays(TARGET, 1);
 const MINUTE = 60 * 1000;
 const START = 1_000_000;
-const FALLBACK_URL = 'https://quotes.example/qotd.json';
+const FEED_URL = 'https://quotes.example/qotd.json';
 const quiet = { warn() {} };
 
 const quoteOf = (date, caption = `Caption ${date}`) => ({
@@ -47,11 +47,7 @@ function makeStorage(initial) {
   };
 }
 
-/**
- * The quote service over a committed catalog of `dates`. `fallback(url)`
- * answers the worker's qotd_url request with a Response.
- */
-function makeWorker({ dates = [TARGET, YESTERDAY, TOMORROW], quotes = {}, sync = { qotd_url: FALLBACK_URL }, fallback } = {}) {
+function makeWorker({ dates = [TARGET, YESTERDAY, TOMORROW], quotes = {}, sync = { qotd_url: FEED_URL }, feed } = {}) {
   const storage = makeStorage({
     [STORAGE_KEYS.catalog]: catalogOf(dates),
     [STORAGE_KEYS.quoteState]: { quotes }
@@ -59,7 +55,7 @@ function makeWorker({ dates = [TARGET, YESTERDAY, TOMORROW], quotes = {}, sync =
   const worker = {
     storage,
     sync: makeStorage(sync),
-    clock: { now: START },
+    clock: { now: START, date: TARGET },
     fetches: [],
     broadcasts: [],
     tokens: 0
@@ -70,10 +66,11 @@ function makeWorker({ dates = [TARGET, YESTERDAY, TOMORROW], quotes = {}, sync =
     syncStorage: worker.sync,
     fetch: async (url, init) => {
       worker.fetches.push({ url, init });
-      return fallback ? fallback(url) : new Response('{}');
+      return feed ? feed(url) : new Response('{}');
     },
     generateToken: () => `token-${++worker.tokens}`,
     now: () => worker.clock.now,
+    getTargetDate: () => worker.clock.date,
     broadcast: message => worker.broadcasts.push(message),
     log: quiet
   });
@@ -90,7 +87,7 @@ const failedAt = (at, level = 1) => ({
 });
 
 describe('quote service', () => {
-  it('grants one lease for the latest committed current or historical date to overlapping requests', async () => {
+  it('grants one lease for the market date to overlapping requests', async () => {
     const worker = makeWorker();
 
     const grants = await Promise.all([worker.service.requestLease(), worker.service.requestLease()]);
@@ -101,8 +98,8 @@ describe('quote service', () => {
     assert.deepStrictEqual(worker.lease(), { date: TARGET, token: 'token-1', leaseUntil: START + MINUTE, retries: {} });
   });
 
-  it('grants no lease while every committed date has a captioned quote', async () => {
-    const worker = makeWorker({ quotes: { [TARGET]: quoteOf(TARGET), [YESTERDAY]: quoteOf(YESTERDAY) } });
+  it('ignores historical gaps when today has a captioned quote', async () => {
+    const worker = makeWorker({ quotes: { [TARGET]: quoteOf(TARGET) } });
 
     assert.deepStrictEqual(await worker.service.requestLease(), { granted: false });
     assert.strictEqual(worker.lease(), undefined);
@@ -122,7 +119,7 @@ describe('quote service', () => {
     assert.deepStrictEqual(worker.quotes()[TARGET], { ...quoteOf(TARGET), link: 'https://cn.bing.com/search?q=Author' });
     assert.deepStrictEqual(worker.lease(), RELEASED);
     assert.deepStrictEqual(worker.broadcasts, [{ type: 'quotesUpdated', updatedDates: [TARGET] }]);
-    assert.deepStrictEqual(worker.fetches, [], 'complete quotes need no fallback');
+    assert.deepStrictEqual(worker.fetches, [], 'a scrape never starts the feed');
     assert.deepStrictEqual([...worker.storage.writtenKeys].sort(), [STORAGE_KEYS.quoteState, STORAGE_KEYS.quoteLease].sort(),
       'quote work never writes the catalog or display state');
   });
@@ -149,123 +146,63 @@ describe('quote service', () => {
     assert.deepStrictEqual(worker.quotes()[TARGET], quoteOf(TARGET));
   });
 
-  it('rejects a fallback commit after the lease was replaced during the fallback', async () => {
-    let answer;
-    const fetched = new Promise(resolve => {
-      answer = resolve;
-    });
-    let respond;
-    const worker = makeWorker({
-      fallback: () => {
-        answer();
-        return new Promise(resolve => {
-          respond = resolve;
-        });
-      }
-    });
-    const first = await worker.service.requestLease();
-    const pending = worker.service.submit({ date: TARGET, token: first.token, quote: null });
-    await fetched;
-
-    worker.clock.now += MINUTE;
+  it('targets today without a catalog and rejects a submission after midnight', async () => {
+    const worker = makeWorker({ dates: [] });
+    const stale = await worker.service.requestLease();
+    assert.strictEqual(stale.date, TARGET);
+    worker.clock.date = TOMORROW;
+    assert.deepStrictEqual(await worker.service.submit({ ...stale, quote: quoteOf(TARGET) }), { ok: false, rejected: true });
     const replacement = await worker.service.requestLease();
-    assert.strictEqual(replacement.granted, true);
-    const replaced = structuredClone(worker.storage.data);
-    respond(json({ [TARGET]: quoteOf(TARGET), [YESTERDAY]: quoteOf(YESTERDAY) }));
-
-    assert.deepStrictEqual(await pending, { ok: false, rejected: true });
-    assert.deepStrictEqual(worker.storage.data, replaced);
-    assert.deepStrictEqual(worker.broadcasts, []);
+    assert.strictEqual(replacement.date, TOMORROW);
+    assert.deepStrictEqual(worker.quotes(), {});
   });
 
-  it('commits a successful target scrape and resets its retries before the historical fallback', async () => {
-    let respond;
-    const worker = makeWorker({
-      fallback: () => new Promise(resolve => {
-        respond = resolve;
-      })
-    });
-    const failed = worker.service.submit({ date: TARGET, ...(await worker.service.requestLease()), quote: null });
-    await new Promise(resolve => setImmediate(resolve));
-    respond(new Response('{}'));
-    await failed;
-    assert.deepStrictEqual(worker.lease().retries, { [TARGET]: failedAt(START), [YESTERDAY]: failedAt(START) });
-    worker.clock.now += MINUTE;
-    const { token } = await worker.service.requestLease();
-
-    const pending = worker.service.submit({ date: TARGET, token, quote: quoteOf(TARGET) });
-    await new Promise(resolve => setImmediate(resolve));
-
+  it('shares one feed request while Bing commits immediately and the feed corrects it', async () => {
+    const response = Promise.withResolvers();
+    const worker = makeWorker({ feed: () => response.promise });
+    const pending = Promise.all([worker.service.syncRemote(), worker.service.syncRemote()]);
+    const grant = await worker.service.requestLease();
+    await worker.service.submit({ ...grant, quote: quoteOf(TARGET) });
     assert.deepStrictEqual(worker.quotes(), { [TARGET]: quoteOf(TARGET) });
-    assert.deepStrictEqual(worker.lease(), { ...RELEASED, retries: { [YESTERDAY]: failedAt(START) } });
+    assert.deepStrictEqual(worker.lease(), RELEASED);
     assert.deepStrictEqual(worker.broadcasts, [{ type: 'quotesUpdated', updatedDates: [TARGET] }]);
 
-    respond(new Response('{}'));
-    assert.deepStrictEqual(await pending, { ok: true, updatedDates: [TARGET] });
-    assert.deepStrictEqual(worker.lease(), { ...RELEASED, retries: { [YESTERDAY]: failedAt(START + MINUTE, 2) } },
-      'the missing historical quote backs off its own date, not the target');
-  });
-
-  it('resets the target retries and backs off the historical date when the fallback fills only the target', async () => {
-    const answers = [{}, { [TARGET]: quoteOf(TARGET) }];
-    const worker = makeWorker({ fallback: () => json(answers.shift()) });
-    await worker.service.submit({ date: TARGET, ...(await worker.service.requestLease()), quote: null });
-    assert.strictEqual(worker.lease().retries[TARGET].retryLevel, 1, 'the first round fills nothing');
-    worker.clock.now += MINUTE;
-
-    const { token } = await worker.service.requestLease();
-    const result = await worker.service.submit({ date: TARGET, token, quote: null });
-
-    assert.deepStrictEqual(result, { ok: true, updatedDates: [TARGET] });
-    assert.deepStrictEqual(worker.quotes(), { [TARGET]: quoteOf(TARGET) });
-    assert.deepStrictEqual(worker.lease(), { ...RELEASED, retries: { [YESTERDAY]: failedAt(START + MINUTE, 2) } });
-  });
-
-  it('falls back to the sync qotd_url for committed dates the scrape did not fill', async () => {
-    const stray = addDays(TARGET, -30);
-    const worker = makeWorker({
-      fallback: () => json({
-        [TARGET]: { text: `Quote ${TARGET}`, source: `Author ${TARGET}`, caption: `Caption ${TARGET}` },
-        [YESTERDAY]: { text: `Quote ${YESTERDAY}`, source: `Author ${YESTERDAY}`, caption: `Caption ${YESTERDAY}` },
-        [TOMORROW]: { text: 'Future', caption: 'Not a quote date' },
-        [stray]: { text: 'Uncommitted', caption: 'Not a quote date' }
-      })
-    });
-    const { token } = await worker.service.requestLease();
-
-    const result = await worker.service.submit({ date: TARGET, token, quote: null });
-
+    const corrected = { ...quoteOf(TARGET), text: 'Correction' };
+    response.resolve(json({ [TARGET]: corrected, [YESTERDAY]: quoteOf(YESTERDAY) }));
+    await pending;
+    assert.deepStrictEqual(worker.quotes(), { [TARGET]: corrected, [YESTERDAY]: quoteOf(YESTERDAY) });
+    assert.deepStrictEqual(worker.broadcasts[1], { type: 'quotesUpdated', updatedDates: [TARGET, YESTERDAY] });
+    await worker.service.syncRemote();
     assert.deepStrictEqual(worker.fetches,
-      [{ url: FALLBACK_URL, init: { credentials: 'omit', cache: 'no-store', redirect: 'error' } }]);
-    assert.deepStrictEqual(result, { ok: true, updatedDates: [TARGET, YESTERDAY] });
-    assert.deepStrictEqual(worker.quotes(), { [TARGET]: quoteOf(TARGET), [YESTERDAY]: quoteOf(YESTERDAY) });
+      [{ url: FEED_URL, init: { credentials: 'omit', cache: 'no-store', redirect: 'error' } }]);
+  });
+
+  it('cancels an outstanding Bing lease when the feed verifies today', async () => {
+    const worker = makeWorker({ feed: () => json({ [TARGET]: quoteOf(TARGET) }) });
+    const lease = await worker.service.requestLease();
+    await worker.service.syncRemote();
+    assert.deepStrictEqual(await worker.service.submit({ ...lease, quote: quoteOf(YESTERDAY) }), { ok: false, rejected: true });
+    assert.deepStrictEqual(worker.quotes()[TARGET], quoteOf(TARGET));
     assert.deepStrictEqual(worker.lease(), RELEASED);
-  });
-
-  it('reads qotd_url from sync storage at each fallback without copying it locally', async () => {
-    const worker = makeWorker({ fallback: () => new Response('', { status: 503 }) });
-    await worker.service.submit({ date: TARGET, ...(await worker.service.requestLease()), quote: null });
-
-    worker.sync.data.qotd_url = 'https://other.example/qotd.json';
-    worker.clock.now += MINUTE;
-    await worker.service.submit({ date: TARGET, ...(await worker.service.requestLease()), quote: null });
-
-    assert.deepStrictEqual(worker.fetches.map(request => request.url), [FALLBACK_URL, 'https://other.example/qotd.json']);
-    assert.ok(!('qotd_url' in worker.storage.data));
-  });
-
-  it('backs off a round that leaves quotes missing, and never requests a non-HTTPS qotd_url', async () => {
-    const worker = makeWorker({ sync: { qotd_url: 'http://quotes.example/qotd.json' } });
-    const { token } = await worker.service.requestLease();
-
-    await worker.service.submit({ date: TARGET, token, quote: null });
-
-    assert.deepStrictEqual(worker.fetches, []);
-    assert.deepStrictEqual(worker.lease(), { ...RELEASED, retries: { [TARGET]: failedAt(START), [YESTERDAY]: failedAt(START) } });
-    worker.clock.now = START + MINUTE - 1;
     assert.deepStrictEqual(await worker.service.requestLease(), { granted: false });
-    worker.clock.now = START + MINUTE;
-    assert.strictEqual((await worker.service.requestLease()).granted, true);
+  });
+
+  it('stores a usable blank quote immediately and preserves it when Bing then fails', async () => {
+    const worker = makeWorker();
+    const blank = quoteOf(TARGET, '');
+    await worker.service.submit({ ...await worker.service.requestLease(), quote: { ...blank, caption: '   ' } });
+    assert.deepStrictEqual(worker.quotes()[TARGET], blank);
+    assert.deepStrictEqual(worker.fetches, []);
+    for (const quote of [null, { ...quoteOf(TARGET), source: '  ' }]) {
+      worker.clock.now = worker.lease().retries[TARGET].nextRetryAt;
+      await worker.service.submit({ ...await worker.service.requestLease(), quote });
+      assert.deepStrictEqual(worker.quotes()[TARGET], blank);
+    }
+    assert.deepStrictEqual(worker.lease().retries[TARGET], failedAt(worker.clock.now, 2));
+    worker.clock.now += 3 * MINUTE;
+    await worker.service.submit({ ...await worker.service.requestLease(), quote: quoteOf(TARGET, ' … ') });
+    assert.strictEqual(worker.quotes()[TARGET].caption, '…');
+    assert.deepStrictEqual(await worker.service.requestLease(), { granted: false });
   });
 
   it('lets a reconnect bypass the quote backoff window once', async () => {
@@ -283,70 +220,178 @@ describe('quote service', () => {
     assert.deepStrictEqual(await worker.service.requestLease(), { granted: false });
   });
 
+  it('requires matching text and author before preserving a caption or accepting a Bing repair', async () => {
+    const worker = makeWorker({
+      quotes: { [TARGET]: quoteOf(TARGET), [YESTERDAY]: quoteOf(YESTERDAY) },
+      feed: () => json({
+        [TARGET]: { ...quoteOf(TARGET, ''), source: 'Correct author' },
+        [YESTERDAY]: { ...quoteOf(YESTERDAY, ''), text: 'Correct text' }
+      })
+    });
+    await worker.service.syncRemote();
+    assert.strictEqual(worker.quotes()[TARGET].caption, '');
+    assert.strictEqual(worker.quotes()[YESTERDAY].caption, '');
+    await worker.service.submit({ ...await worker.service.requestLease(), quote: quoteOf(TARGET) });
+    assert.strictEqual(worker.quotes()[TARGET].source, 'Correct author');
+    assert.strictEqual(worker.quotes()[TARGET].caption, '');
+    worker.clock.now += MINUTE;
+    const repair = { ...quoteOf(TARGET), source: 'Correct author' };
+    await worker.service.submit({ ...await worker.service.requestLease(), quote: repair });
+    assert.strictEqual(worker.quotes()[TARGET].caption, repair.caption);
+  });
+
+  it('keeps matching local captions while the feed is incomplete and rechecks after 30 minutes', async () => {
+    const worker = makeWorker({
+      quotes: { [TARGET]: quoteOf(TARGET) },
+      feed: () => json({ [TARGET]: { ...quoteOf(TARGET, '  '), text: '“Quote 20261015”', source: ' Author 20261015 ' } })
+    });
+    await worker.service.syncRemote();
+    assert.deepStrictEqual(worker.quotes()[TARGET], quoteOf(TARGET));
+    assert.deepStrictEqual(worker.broadcasts, []);
+    assert.deepStrictEqual(await worker.service.requestLease(), { granted: false });
+    worker.clock.now += 30 * MINUTE - 1;
+    await worker.service.syncRemote();
+    assert.strictEqual(worker.fetches.length, 1);
+    worker.clock.now++;
+    await worker.service.syncRemote();
+    assert.strictEqual(worker.fetches.length, 2);
+  });
+
+  it('fills and corrects recent history even without catalog entries, leaving absent dates intact', async () => {
+    const missing = addDays(TARGET, -7);
+    const existing = addDays(TARGET, -3);
+    const worker = makeWorker({
+      dates: [],
+      quotes: { [TARGET]: quoteOf(TARGET), [YESTERDAY]: quoteOf(TARGET), [existing]: quoteOf(existing) },
+      feed: () => json({
+        [TARGET]: quoteOf(TARGET), [YESTERDAY]: quoteOf(YESTERDAY), [missing]: quoteOf(missing),
+        [TOMORROW]: quoteOf(TOMORROW), [addDays(TARGET, -30)]: quoteOf(YESTERDAY)
+      })
+    });
+    await worker.service.syncRemote();
+    assert.deepStrictEqual(worker.quotes(), {
+      [TARGET]: quoteOf(TARGET), [YESTERDAY]: quoteOf(YESTERDAY), [existing]: quoteOf(existing), [missing]: quoteOf(missing)
+    });
+    assert.deepStrictEqual(worker.broadcasts, [{ type: 'quotesUpdated', updatedDates: [YESTERDAY, missing] }]);
+    worker.clock.now += 31 * MINUTE;
+    await worker.service.syncRemote();
+    assert.strictEqual(worker.fetches.length, 1);
+  });
+
+  it('uses only the current HTTPS sync URL and ignores an in-flight response after the URL is cleared', async () => {
+    const response = Promise.withResolvers();
+    const started = Promise.withResolvers();
+    const worker = makeWorker({
+      sync: {},
+      feed: () => {
+        started.resolve();
+        return response.promise;
+      }
+    });
+    await worker.service.syncRemote();
+    worker.sync.data.qotd_url = 'http://quotes.example/qotd.json';
+    await worker.service.syncRemote();
+    assert.deepStrictEqual(worker.fetches, []);
+    worker.sync.data.qotd_url = FEED_URL;
+    const pending = worker.service.syncRemote();
+    await started.promise;
+    worker.sync.data.qotd_url = '';
+    response.resolve(json({ [TARGET]: quoteOf(TARGET) }));
+    await pending;
+    assert.deepStrictEqual(worker.quotes(), {});
+    assert.ok(!('qotd_url' in worker.storage.data));
+  });
+
+  it('retries failed feed requests separately, resetting on success and at midnight', async () => {
+    let succeeds = false;
+    const worker = makeWorker({ feed: () => succeeds ? json({}) : new Response('', { status: 503 }) });
+    let requests = 0;
+    for (const delay of [1, 3, 5, 10, 15, 15, 30, 1]) {
+      succeeds = delay === 30;
+      await worker.service.syncRemote();
+      worker.clock.now += delay * MINUTE - 1;
+      await worker.service.syncRemote();
+      assert.strictEqual(worker.fetches.length, ++requests);
+      worker.clock.now++;
+    }
+    worker.clock.now--;
+    worker.clock.date = TOMORROW;
+    await worker.service.syncRemote();
+    assert.strictEqual(worker.fetches.length, requests + 1);
+    assert.strictEqual(worker.lease(), undefined);
+  });
+
+  it('starts a fresh request at midnight and discards the older response', async () => {
+    const response = Promise.withResolvers();
+    const started = Promise.withResolvers();
+    const worker = makeWorker({ feed: () => {
+      if (worker.clock.date === TARGET) {
+        started.resolve();
+        return response.promise;
+      }
+      return json({ [TOMORROW]: quoteOf(TOMORROW) });
+    } });
+    const pending = worker.service.syncRemote();
+    await started.promise;
+    worker.clock.date = TOMORROW;
+    await worker.service.syncRemote();
+    response.resolve(json({ [TARGET]: quoteOf(TARGET) }));
+    await pending;
+    assert.deepStrictEqual(worker.quotes(), { [TOMORROW]: quoteOf(TOMORROW) });
+  });
+
   for (const [label, body] of [
     ['an oversized', JSON.stringify({ [TARGET]: quoteOf(TARGET), padding: 'x'.repeat(64 * 1024) })],
     ['a malformed', JSON.stringify({ [TARGET]: { text: 'Quote', source: 42, caption: 'Caption' } })],
     ['a non-JSON', '<html>quote</html>']
   ]) {
-    it(`keeps a cached blank-caption quote when the fallback is ${label} response`, async () => {
+    it(`keeps a cached blank-caption quote when the feed is ${label} response`, async () => {
       const blank = quoteOf(TARGET, '');
-      const worker = makeWorker({ dates: [TARGET], quotes: { [TARGET]: blank }, fallback: () => new Response(body) });
-      const grant = await worker.service.requestLease();
-      assert.strictEqual(grant.scrape, true, 'a blank caption is recovered like a missing quote');
-
-      const result = await worker.service.submit({ date: TARGET, token: grant.token, quote: null });
-
-      assert.deepStrictEqual(result, { ok: true, updatedDates: [] });
+      const worker = makeWorker({ dates: [TARGET], quotes: { [TARGET]: blank }, feed: () => new Response(body) });
+      await worker.service.syncRemote();
       assert.deepStrictEqual(worker.quotes()[TARGET], blank);
-      assert.strictEqual(worker.lease().retries[TARGET].retryLevel, 1);
+      assert.strictEqual(worker.lease(), undefined);
       assert.deepStrictEqual(worker.broadcasts, []);
     });
   }
 
-  it('keeps a scraped quote without a caption as the best-effort quote, still recoverable', async () => {
-    const worker = makeWorker({ dates: [TARGET], sync: {} });
-    const grant = await worker.service.requestLease();
-
-    const result = await worker.service.submit({
-      date: TARGET, token: grant.token, quote: { text: 'Usable Bing quote', source: 'Author', link: '', caption: '' }
-    });
-
-    assert.deepStrictEqual(result, { ok: true, updatedDates: [TARGET] });
-    assert.deepStrictEqual(worker.quotes()[TARGET], {
-      text: 'Usable Bing quote', source: 'Author', caption: '', link: 'https://cn.bing.com/search?q=Author&form=BTQUOT'
-    });
-    assert.strictEqual(worker.lease().retries[TARGET].retryLevel, 1, 'the blank caption stays eligible for recovery');
-    worker.clock.now += MINUTE;
-    assert.strictEqual((await worker.service.requestLease()).scrape, true);
+  it('ignores a malformed historical author without losing the verified quote', async () => {
+    const worker = makeWorker({ feed: () => json({
+      [TARGET]: quoteOf(TARGET),
+      [YESTERDAY]: { text: 'Invalid author', source: '\ud800' }
+    }) });
+    await worker.service.syncRemote();
+    await worker.service.syncRemote();
+    assert.deepStrictEqual(worker.quotes(), { [TARGET]: quoteOf(TARGET) });
+    assert.strictEqual(worker.fetches.length, 1);
   });
 
-  it('prefers a captioned fallback over a scraped blank caption for a blank-caption quote', async () => {
-    const worker = makeWorker({
-      quotes: { [TARGET]: quoteOf(TARGET, '') },
-      fallback: () => json({ [TARGET]: { text: `Quote ${TARGET}`, source: `Author ${TARGET}`, caption: `Caption ${TARGET}` } })
-    });
-    const { token } = await worker.service.requestLease();
-
-    await worker.service.submit({ date: TARGET, token, quote: quoteOf(TARGET, '') });
-
-    assert.deepStrictEqual(worker.quotes()[TARGET], quoteOf(TARGET));
+  it('keeps the full feed through a two-day catalog lag without another fetch', async () => {
+    const days = Array.from({ length: 10 }, (_, i) => addDays(TARGET, -i));
+    const batch = dates => Object.fromEntries(dates.map(day => [day, quoteOf(day)]));
+    const recent = days.slice(0, 8);
+    const older = days.slice(2);
+    const worker = makeWorker({ dates: older, quotes: batch(older), feed: () => json(batch(recent)) });
+    worker.storage.data[STORAGE_KEYS.catalog].refreshState.date = older[0];
+    await worker.service.syncRemote();
+    assert.deepStrictEqual(worker.quotes(), batch(days));
+    worker.storage.data[STORAGE_KEYS.catalog] = catalogOf(recent);
+    await worker.service.prune();
+    await worker.service.syncRemote();
+    assert.deepStrictEqual(worker.quotes(), batch(recent));
+    assert.strictEqual(worker.fetches.length, 1);
   });
 
-  it("keeps a historical date's retries when a new target date arrives, and grants no lease while only that date backs off", async () => {
-    const worker = makeWorker({ quotes: { [TARGET]: quoteOf(TARGET) } });
-    const first = await worker.service.requestLease();
-    assert.strictEqual(first.scrape, false, 'the filled latest date is not scraped again');
-    await worker.service.submit({ date: TARGET, token: first.token, quote: null });
-    assert.deepStrictEqual(worker.lease().retries, { [YESTERDAY]: failedAt(START) }, 'the failure is recorded against the missing date');
-    assert.deepStrictEqual(await worker.service.requestLease(), { granted: false });
-
-    // The catalog advances to a new target date that has no quote yet.
-    worker.storage.data[STORAGE_KEYS.catalog].refreshState.date = TOMORROW;
-    worker.clock.now += 10 * 1000;
-    const grant = await worker.service.requestLease();
-
-    assert.deepStrictEqual([grant.granted, grant.date, grant.scrape], [true, TOMORROW, true]);
-    assert.deepStrictEqual(worker.lease().retries, { [YESTERDAY]: failedAt(START) }, 'the new date does not reset another date');
+  it('retains the eight navigable dates plus today until the catalog catches up', async () => {
+    const dates = Array.from({ length: 8 }, (_, i) => addDays(TARGET, -1 - i));
+    const worker = makeWorker({ dates, quotes: Object.fromEntries(dates.map(day => [day, quoteOf(day)])) });
+    worker.storage.data[STORAGE_KEYS.catalog].refreshState.date = YESTERDAY;
+    await worker.service.submit({ ...await worker.service.requestLease(), quote: quoteOf(TARGET) });
+    await worker.service.prune();
+    assert.deepStrictEqual(Object.keys(worker.quotes()).sort().reverse(), [TARGET, ...dates]);
+    worker.storage.data[STORAGE_KEYS.catalog] = catalogOf([TARGET, ...dates]);
+    await worker.service.prune();
+    assert.deepStrictEqual(Object.keys(worker.quotes()).sort().reverse(), [TARGET, ...dates.slice(0, 7)]);
   });
 
   it('keeps at most eight quotes, the latest dates first', async () => {
