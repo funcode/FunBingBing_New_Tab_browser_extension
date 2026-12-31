@@ -1,0 +1,46 @@
+{
+  "caption": "新年快乐！",
+  "title": "在树上休息的狮子，塞伦盖蒂国家公园，坦桑尼亚",
+  "description": "狮子也许是热带草原上的霸主，但连这些大猫也需要时间休息、恢复体力。虽然狮子大部分时间都待在地面上，塞伦盖蒂国家公园的狮子却也很会爬树。无论是为了躲避叮咬的昆虫、占据高处观察猎物，还是像今天图片中的狮群一样，把吼声换成鼾声，在塞伦盖蒂各处的树梢上都常能看到狮子。有游客曾看到多达12只狮子在同一棵金合欢类树上休息。要是你的元旦也过得这般悠闲，这群狮子可就和你想到一块儿去了。有时，新一年的最好开场，就是放慢脚步，舒服地歇一歇，为新年里不知会遇到的种种冒险养足精神。",
+  "copyright": "© Photoservice/Getty Images Plus",
+  "date": "2027 1月 1",
+  "clickUrl": "/search?q=%e5%85%83%e6%97%a6&form=hpcapt&filters=HpDate:\"20261231_1600\"",
+  "imageUrls": {
+    "landscape": {
+      "highDef": "/th?id=OHR.TreeLions_ZH-CN7162636551_1920x1080.jpg",
+      "ultraHighDef": "/th?id=OHR.TreeLions_ZH-CN7162636551_UHD.jpg",
+      "wallpaper": "/th?id=OHR.TreeLions_ZH-CN7162636551_1920x1200.jpg"
+    },
+    "portrait": {
+      "highDef": "/th?id=OHR.TreeLions_ZH-CN7162636551_768x1366.jpg",
+      "ultraHighDef": "/th?id=OHR.TreeLions_ZH-CN7162636551_1080x1920.jpg",
+      "wallpaper": "/th?id=OHR.TreeLions_ZH-CN7162636551_1080x1920_logo.jpg"
+    }
+  },
+  "descriptionPara2": "",
+  "descriptionPara3": "",
+  "isoDate": "20270101",
+  "headline": "新年小憩",
+  "quickFact": "雄狮和雌狮都会用吼声宣示领地。它们的吼声最远可传到5英里外。",
+  "triviaId": "HPQuiz_20270101_TreeLions",
+  "triviaData": {
+    "question": "塞伦盖蒂哪种树常有狮子休息？",
+    "options": [
+      {
+        "text": "猴面包树",
+        "url": "/search?q=%E9%87%91%E5%90%88%E6%AC%A2&filters=mgzv3configlist%3A%22BingQA_Quiz_layout%22+IsConversation%3A%22True%22+btrequestsource%3A%22homepage%22+WQOskey%3A%22HPQuiz_20270101_TreeLions%22+WQId%3A%221%22+WQQI%3A%220%22+WQCI%3A%220%22+UserChoices%3A%220%22+ShowTimesTaskPaneTrigger%3A%22false%22+WQSCORE%3A%220%22&FORM=HPQUIZ",
+        "bullet": "A"
+      },
+      {
+        "text": "悬铃木",
+        "url": "/search?q=%E9%87%91%E5%90%88%E6%AC%A2&filters=mgzv3configlist%3A%22BingQA_Quiz_layout%22+IsConversation%3A%22True%22+btrequestsource%3A%22homepage%22+WQOskey%3A%22HPQuiz_20270101_TreeLions%22+WQId%3A%221%22+WQQI%3A%220%22+WQCI%3A%221%22+UserChoices%3A%221%22+ShowTimesTaskPaneTrigger%3A%22false%22+WQSCORE%3A%220%22&FORM=HPQUIZ",
+        "bullet": "B"
+      },
+      {
+        "text": "金合欢",
+        "url": "/search?q=%E9%87%91%E5%90%88%E6%AC%A2&filters=mgzv3configlist%3A%22BingQA_Quiz_layout%22+IsConversation%3A%22True%22+btrequestsource%3A%22homepage%22+WQOskey%3A%22HPQuiz_20270101_TreeLions%22+WQId%3A%221%22+WQQI%3A%220%22+WQCI%3A%222%22+UserChoices%3A%222%22+ShowTimesTaskPaneTrigger%3A%22false%22+WQSCORE%3A%221%22&FORM=HPQUIZ",
+        "bullet": "C"
+      }
+    ]
+  }
+}
