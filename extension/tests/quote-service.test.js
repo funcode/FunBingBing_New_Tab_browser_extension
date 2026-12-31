@@ -177,6 +177,152 @@ describe('quote service', () => {
       [{ url: FEED_URL, init: { credentials: 'omit', cache: 'no-store', redirect: 'error' } }]);
   });
 
+  for (const first of ['Bing', 'feed']) {
+    for (const [label, fields, matches] of [
+      ['matching caption', { caption: 'Bio' }, true],
+      ['matching blank', { caption: '' }, true],
+      ['different author', { source: 'Another author', caption: 'Bio' }, false],
+      ['different text and blank', { text: 'Another quote', caption: '' }, false]
+    ]) {
+      it(`merges a partial feed with Bing (${label}, ${first} first)`, async () => {
+        const response = Promise.withResolvers();
+        const started = Promise.withResolvers();
+        const worker = makeWorker({ feed: () => {
+          started.resolve();
+          return response.promise;
+        } });
+        await worker.service.submit({ ...await worker.service.requestLease(), quote: null });
+        worker.clock.now += MINUTE;
+        const grant = await worker.service.requestLease();
+        const pending = worker.service.syncRemote();
+        await started.promise;
+        const quote = { ...quoteOf(TARGET), ...fields, link: '/search?q=bing' };
+        if (first === 'Bing') {
+          await worker.service.submit({ ...grant, quote });
+        }
+        response.resolve(json({ [TARGET]: { ...quoteOf(TARGET, ''), link: '/search?q=feed' } }));
+        const result = await pending;
+        if (first === 'feed') {
+          await worker.service.submit({ ...grant, quote });
+        }
+        assert.deepStrictEqual(worker.quotes()[TARGET], {
+          ...quoteOf(TARGET, matches ? fields.caption : ''), link: 'https://cn.bing.com/search?q=feed'
+        });
+        assert.strictEqual(result.repairCaption, undefined);
+        assert.deepStrictEqual(await worker.service.requestLease(), { granted: false });
+        if (!matches) {
+          assert.deepStrictEqual(worker.lease().retries[TARGET], failedAt(worker.clock.now, 2));
+        }
+        worker.clock.now += (matches ? 1 : 3) * MINUTE;
+        assert.strictEqual((await worker.service.requestLease()).granted, !matches || !fields.caption);
+      });
+    }
+  }
+
+  for (const timing of ['before', 'after', 'after cooldown']) {
+    it(`reconciles a reconnect around a provisional Bing result (${timing})`, async () => {
+      const response = Promise.withResolvers();
+      const worker = makeWorker({ feed: () => response.promise });
+      const pending = worker.service.syncRemote();
+      const grant = await worker.service.requestLease();
+      const reconnect = () => worker.service.requestLease({ reconnect: true });
+      if (timing === 'before') assert.strictEqual((await reconnect()).granted, false);
+      worker.clock.now++;
+      await worker.service.submit({ ...grant, quote: { ...quoteOf(TARGET), source: 'Wrong' } });
+      if (timing === 'after cooldown') worker.clock.now += MINUTE;
+      if (timing !== 'before') assert.strictEqual((await reconnect()).granted, false);
+      response.resolve(json({ [TARGET]: quoteOf(TARGET, '') }));
+      const result = await pending;
+      assert.strictEqual(Boolean(result.repairCaption), timing !== 'before');
+      const grants = await Promise.all([worker.service.requestLease(), worker.service.requestLease()]);
+      assert.strictEqual(grants.filter(grant => grant.granted).length, timing === 'before' ? 0 : 1);
+      if (timing === 'after') {
+        await worker.service.submit({ ...grants.find(grant => grant.granted), quote: null });
+        assert.strictEqual((await reconnect()).granted, false);
+      }
+    });
+  }
+
+  for (const replacement of ['pending', 'submitted']) {
+    it(`keeps the first matching caption when a replacement is ${replacement}`, async () => {
+      const response = Promise.withResolvers();
+      const earlier = { ...quoteOf(TARGET, ''), source: 'Earlier author' };
+      const worker = makeWorker({ feed: () => worker.fetches.length === 1 ? json({ [TARGET]: earlier }) : response.promise });
+      await worker.service.syncRemote();
+      worker.clock.now += 30 * MINUTE;
+      const pending = worker.service.syncRemote();
+      await worker.service.submit({ ...await worker.service.requestLease(), quote: quoteOf(TARGET) });
+      worker.clock.now += 5000;
+      const next = await worker.service.requestLease({ reconnect: true });
+      assert.strictEqual(next.granted, true);
+      if (replacement === 'submitted') {
+        await worker.service.submit({ ...next, quote: null });
+      }
+      response.resolve(json({ [TARGET]: quoteOf(TARGET, '') }));
+      await pending;
+      assert.deepStrictEqual(worker.quotes()[TARGET], quoteOf(TARGET));
+      assert.deepStrictEqual(worker.lease(), RELEASED);
+    });
+
+    it(`counts both Bing mismatches when the replacement is ${replacement} at feed arrival`, async () => {
+      const response = Promise.withResolvers();
+      const worker = makeWorker({ feed: () => response.promise });
+      const pending = worker.service.syncRemote();
+      const quote = { ...quoteOf(TARGET, ''), source: 'Wrong author' };
+      await worker.service.submit({ ...await worker.service.requestLease(), quote });
+      worker.clock.now += 5000;
+      const next = await worker.service.requestLease({ reconnect: true });
+      if (replacement === 'submitted') {
+        await worker.service.submit({ ...next, quote });
+      }
+      response.resolve(json({ [TARGET]: quoteOf(TARGET, '') }));
+      await pending;
+      if (replacement === 'pending') {
+        assert.strictEqual((await worker.service.submit({ ...next, quote })).ok, true);
+      }
+      assert.deepStrictEqual(worker.lease().retries[TARGET], {
+        ...failedAt(worker.clock.now, 2), lastReconnectBypassAt: worker.clock.now
+      });
+    });
+  }
+
+  it('keeps an unused reconnect bypass when a late feed extends the retry window', async () => {
+    const response = Promise.withResolvers();
+    const worker = makeWorker({ feed: () => response.promise });
+    const pending = worker.service.syncRemote();
+    await worker.service.submit({ ...await worker.service.requestLease(), quote: null });
+    worker.clock.now += MINUTE;
+    const quote = { ...quoteOf(TARGET, ''), source: 'Wrong author' };
+    await worker.service.submit({ ...await worker.service.requestLease(), quote });
+    worker.clock.now += MINUTE;
+    const reconnect = await worker.service.requestLease({ reconnect: true });
+    assert.strictEqual(reconnect.granted, true);
+    response.resolve(json({ [TARGET]: quoteOf(TARGET, '') }));
+    await pending;
+    assert.strictEqual(worker.lease().retries[TARGET].retryLevel, 2);
+    worker.clock.now = worker.lease().leaseUntil;
+    assert.strictEqual((await worker.service.requestLease()).granted, true);
+  });
+
+  it('preserves the first reconnect bypass when an expired lease is replaced during a feed request', async () => {
+    const response = Promise.withResolvers();
+    const worker = makeWorker({ feed: () => response.promise });
+    const fail = async grant => worker.service.submit({ ...grant, quote: null });
+    await fail(await worker.service.requestLease());
+    worker.clock.now += MINUTE;
+    const pending = worker.service.syncRemote();
+    await fail(await worker.service.requestLease());
+    worker.clock.now += 5000;
+    const reconnect = () => worker.service.requestLease({ reconnect: true });
+    assert.strictEqual((await reconnect()).granted, true);
+    worker.clock.now = worker.lease().leaseUntil;
+    await fail(await reconnect());
+    response.resolve(json({ [TARGET]: quoteOf(TARGET, '') }));
+    await pending;
+    worker.clock.now += 5000;
+    assert.strictEqual((await reconnect()).granted, true);
+  });
+
   it('cancels an outstanding Bing lease when the feed verifies today', async () => {
     const worker = makeWorker({ feed: () => json({ [TARGET]: quoteOf(TARGET) }) });
     const lease = await worker.service.requestLease();
@@ -228,7 +374,9 @@ describe('quote service', () => {
         [YESTERDAY]: { ...quoteOf(YESTERDAY, ''), text: 'Correct text' }
       })
     });
-    await worker.service.syncRemote();
+    assert.deepStrictEqual(await worker.service.requestLease(), { granted: false });
+    const result = await worker.service.syncRemote();
+    assert.strictEqual(result.repairCaption, true);
     assert.strictEqual(worker.quotes()[TARGET].caption, '');
     assert.strictEqual(worker.quotes()[YESTERDAY].caption, '');
     await worker.service.submit({ ...await worker.service.requestLease(), quote: quoteOf(TARGET) });
@@ -300,6 +448,50 @@ describe('quote service', () => {
     await pending;
     assert.deepStrictEqual(worker.quotes(), {});
     assert.ok(!('qotd_url' in worker.storage.data));
+  });
+
+  it('retries on reconnect while the worker is saving a failed feed request', async () => {
+    const saving = Promise.withResolvers();
+    const resume = Promise.withResolvers();
+    const worker = makeWorker({ feed: () => worker.fetches.length === 1
+      ? new Response('', { status: 503 })
+      : json({ [TARGET]: quoteOf(TARGET) }) });
+    const save = worker.storage.set;
+    worker.storage.set = async items => {
+      if (items[STORAGE_KEYS.quoteState]?.remoteRetry) {
+        saving.resolve();
+        await resume.promise;
+      }
+      await save(items);
+    };
+    const failed = worker.service.syncRemote();
+    await saving.promise;
+    const recovery = worker.service.syncRemote({ reconnect: true });
+    resume.resolve();
+    await Promise.all([failed, recovery]);
+    assert.strictEqual(worker.fetches.length, 2);
+    assert.deepStrictEqual(worker.quotes()[TARGET], quoteOf(TARGET));
+  });
+
+  it('coalesces reconnects with a normal sync and bypasses only a failed feed cooldown', async () => {
+    const responses = [
+      new Response('', { status: 503 }), json({}), json({ [TARGET]: quoteOf(TARGET, '') }), json({ [TARGET]: quoteOf(TARGET) })
+    ];
+    const worker = makeWorker({ feed: () => responses.shift() });
+    const reconnect = () => worker.service.syncRemote({ reconnect: true });
+    await worker.service.syncRemote();
+    await worker.service.syncRemote();
+    assert.strictEqual(worker.fetches.length, 1);
+    await Promise.all([worker.service.syncRemote(), reconnect(), reconnect()]);
+    assert.strictEqual(worker.fetches.length, 2);
+    for (const count of [2, 3, 4]) {
+      await reconnect();
+      assert.strictEqual(worker.fetches.length, count);
+      worker.clock.now += 30 * MINUTE;
+      await reconnect();
+    }
+    assert.strictEqual(worker.fetches.length, 4);
+    assert.deepStrictEqual(worker.quotes()[TARGET], quoteOf(TARGET));
   });
 
   it('retries failed feed requests separately, resetting on success and at midnight', async () => {

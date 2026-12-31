@@ -169,7 +169,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   }
 
   if (message && message.type === "syncRemoteQuotes") {
-    afterMigration(() => quoteService.syncRemote()).then(sendResponse, (error) => {
+    afterMigration(() => quoteService.syncRemote({ reconnect: message.reconnect === true })).then(sendResponse, (error) => {
       console.error("Remote quote sync failed:", error);
       sendResponse({ ok: false, error: error.message });
     });

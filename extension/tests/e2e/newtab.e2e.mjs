@@ -8,7 +8,7 @@ import { after, before, describe, it } from 'node:test';
 import assert from 'node:assert';
 import {
   ANY_METADATA_REQUEST, BING_QUOTE_PAGE, BOOT_PREVIEW, CATALOG_KEY, COMMITTED_AT, DAY, GRADIENT, MIGRATION_KEY,
-  QUOTE_STATE_KEY, backgroundCount, displayStateWhen, eventually, finalHd, serveImages, writeSync, backgroundImages, backgroundKinds, browserTargets, cacheImages, cachedDataUrl,
+  QUOTE_LEASE_KEY, QUOTE_STATE_KEY, backgroundCount, displayStateWhen, eventually, finalHd, serveImages, writeSync, backgroundImages, backgroundKinds, browserTargets, cacheImages, cachedDataUrl,
   cachedUrls, catalogOf, closeTarget, computedBackground, context, day, decodeIsHeld, finish, final,
   headline, headlineIs, holdNextDecode, identityOf, inlineBackground, launch, migrationPhase, next, openIncognitoNewTab,
   openNewTab, preview, previous, readDisplayState, readLocal, releaseDecode, seed, showsFinal, snapshotOf, start,
@@ -497,6 +497,112 @@ describe('new tab page in the loaded extension', () => {
       await context.unrouteAll({ behavior: 'ignoreErrors' });
     }
   });
+
+  for (const first of ['feed', 'Bing']) {
+    it(`recovers a corrected caption on reconnect when ${first} finishes first`, async () => {
+      const url = 'https://quotes.example/pending.json';
+      await seed({
+        days: [A], displayState: snapshotOf(A), cached: [final(A), preview(A)],
+        sync: { enable_uhd_wallpaper: 'yes', qotd_url: url }
+      });
+      const feed = deferred();
+      let scrapes = 0;
+      let feeds = 0;
+      await context.route(url, async route => {
+        feeds++;
+        if (first === 'Bing') await feed.promise;
+        await route.fulfill({ json: { [A.date]: { text: 'Today', source: 'New' } } });
+      });
+      await context.route(BING_QUOTE_PAGE, async route => {
+        const author = ++scrapes === 1 ? 'Old' : 'New';
+        if (first === 'feed') await feed.promise;
+        await route.fulfill({
+          contentType: 'text/html',
+          body: `<div class="qotd_quote">Today</div><div class="qotd_author">${author}</div><div class="qotd_desc">${author} bio</div>`
+        });
+      });
+      const page = await openNewTab();
+      try {
+        await eventually(async () => feeds === 1 && scrapes === 1 &&
+          (await readLocal(QUOTE_STATE_KEY))?.quotes[A.date]?.source === (first === 'feed' ? 'New' : 'Old'));
+        if (first === 'feed') {
+          feed.resolve();
+          await eventually(async () => !!(await readLocal(QUOTE_LEASE_KEY)).retries[A.date]);
+        }
+        await context.setOffline(true);
+        await page.waitForFunction(() => document.documentElement.dataset.networkStatus === 'offline');
+        await page.evaluate(() => {
+          const send = chrome.runtime.sendMessage.bind(chrome.runtime);
+          chrome.runtime.sendMessage = async message => {
+            const result = await send(message);
+            if (message.type === 'requestQuoteLease' && message.reconnect) window.reconnectGranted = result.granted;
+            return result;
+          };
+        });
+        await context.setOffline(false);
+        await page.waitForFunction(() => window.reconnectGranted !== undefined);
+        assert.strictEqual(await page.evaluate(() => window.reconnectGranted), first === 'feed');
+        feed.resolve();
+        await eventually(async () => await page.locator('#quote-caption').textContent() === 'New bio',
+          'the corrected caption stayed blank after reconnect');
+        assert.strictEqual(await page.locator('#quote-source-link').textContent(), 'New');
+        assert.strictEqual(scrapes, 2);
+        assert.strictEqual(feeds, 1);
+        assert.deepStrictEqual((await readLocal(QUOTE_LEASE_KEY)).retries, {});
+      } finally {
+        feed.resolve();
+        await page.close();
+        await context.setOffline(false);
+        await context.unrouteAll({ behavior: 'ignoreErrors' });
+      }
+    });
+  }
+
+  for (const reconnect of [false, true]) {
+    it(`repairs a corrected author caption in the same tab${reconnect ? ' after reconnect' : ''}`, async () => {
+      const url = 'https://quotes.example/correction.json';
+      const cached = { text: 'Today', source: 'Old', caption: 'Old bio' };
+      await seed({
+        days: [A], displayState: snapshotOf(A), cached: [final(A), preview(A)],
+        local: { [QUOTE_STATE_KEY]: { quotes: { [A.date]: cached } } },
+        sync: { enable_uhd_wallpaper: 'yes', qotd_url: url }
+      });
+      let feeds = 0;
+      let scrapes = 0;
+      await context.route(url, route => {
+        feeds++;
+        if (reconnect && feeds === 1) return route.fulfill({ status: 503 });
+        return route.fulfill({ json: { [A.date]: { text: 'Today', source: 'New' } } });
+      });
+      await context.route(BING_QUOTE_PAGE, route => {
+        scrapes++;
+        return route.fulfill({
+          contentType: 'text/html',
+          body: '<div class="qotd_quote">Today</div><div class="qotd_author">New</div><div class="qotd_desc">New bio</div>'
+        });
+      });
+      const page = await openNewTab();
+      try {
+        if (reconnect) {
+          await eventually(async () => (await readLocal(QUOTE_STATE_KEY)).remoteRetry?.retryLevel === 1,
+            'the initial feed failure did not enter backoff');
+          await context.setOffline(true);
+          await page.waitForFunction(() => document.documentElement.dataset.networkStatus === 'offline');
+          await context.setOffline(false);
+        }
+        await eventually(async () => await page.locator('#quote-caption').textContent() === 'New bio',
+          'the original tab did not recover the corrected caption');
+        assert.strictEqual(await page.locator('#quote-source-link').textContent(), 'New');
+        assert.strictEqual(feeds, reconnect ? 2 : 1);
+        assert.strictEqual(scrapes, 1);
+      } finally {
+        await page.close();
+        await context.setOffline(false);
+        await context.unrouteAll({ behavior: 'ignoreErrors' });
+      }
+    });
+  }
+
 
   it('the worker falls back to the qotd_url that pages share through sync storage', async () => {
     const qotdUrl = 'https://quotes.example/qotd.json';

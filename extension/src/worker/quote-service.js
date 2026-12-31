@@ -6,6 +6,7 @@ import {
   recordQuoteAttempt
 } from '../helpers/quote-lease.js';
 import { validateUrlSetting } from '../helpers/migration.js';
+import { canBypassWithReconnect, isRetryEligible, recordReconnectBypass } from '../helpers/retry.js';
 import { getNavigableDates } from '../helpers/retention.js';
 import { STORAGE_KEYS } from './storage-keys.js';
 
@@ -43,6 +44,33 @@ export function normalizeQuote(raw) {
 
 function sameIdentity(a, b) {
   return a?.text === b.text && a.source === b.source;
+}
+
+function mergeCaption(feed, other) {
+  return !feed.caption && other?.caption && sameIdentity(other, feed) ? { ...feed, caption: other.caption } : feed;
+}
+
+function scrapeResult(quote, scraped) {
+  if (!scraped?.source || !sameIdentity(quote, scraped)) {
+    return 'failed';
+  }
+  return scraped.caption ? 'complete' : 'blank';
+}
+
+function reconcileAttempts(quote, attempts, lease) {
+  let corrected = attempts[0].lease;
+  for (const { scraped, time, nextReconnectAt } of attempts) {
+    corrected = recordQuoteAttempt(corrected, scrapeResult(quote, scraped), time);
+    quote = mergeCaption(quote, scraped);
+    if (quote.caption) {
+      return { quote, lease: corrected };
+    }
+    const retry = corrected.retries[corrected.date];
+    if (nextReconnectAt && canBypassWithReconnect(retry, nextReconnectAt, nextReconnectAt)) {
+      corrected.retries[corrected.date] = recordReconnectBypass(retry, nextReconnectAt);
+    }
+  }
+  return { quote, lease: { ...lease, retries: corrected.retries } };
 }
 
 function updateQuote(quotes, date, quote) {
@@ -111,6 +139,7 @@ export function createQuoteService({
 }) {
   // Lease grants and quote commits run one at a time against fresh reads.
   let chain = Promise.resolve();
+  let inFlight;
 
   function serialize(task) {
     const run = chain.then(task);
@@ -169,6 +198,9 @@ export function createQuoteService({
       const date = getTargetDate();
       const cached = normalizeQuote(state.quotes[date]);
       if (cached?.source && cached.caption) {
+        if (reconnect && inFlight?.date === date && inFlight.attempts.length) {
+          inFlight.deniedReconnectAt ??= now();
+        }
         return { granted: false };
       }
       const time = now();
@@ -177,6 +209,9 @@ export function createQuoteService({
         return { granted: false };
       }
       await storage.set({ [STORAGE_KEYS.quoteLease]: grant.state });
+      if (reconnect && inFlight?.date === date && inFlight.attempts.length) {
+        inFlight.attempts.at(-1).nextReconnectAt ??= time;
+      }
       return { granted: true, date, token: grant.state.token, scrape: true };
     });
   }
@@ -190,17 +225,20 @@ export function createQuoteService({
         return { ok: false, rejected: true };
       }
       const scraped = normalizeQuote(quote);
-      const cached = normalizeQuote(state.quotes[date]);
+      const partial = state.remotePartialDate === date ? state.quotes[date] : null;
+      const merged = partial ? mergeCaption(partial, scraped) : scraped;
+      const result = scrapeResult(merged, scraped);
       const updatedDates = [];
-      let result = 'failed';
-      if (scraped?.source && (state.remotePartialDate !== date || sameIdentity(cached, scraped))) {
-        result = scraped.caption ? 'complete' : 'blank';
-        if (updateQuote(state.quotes, date, scraped)) {
-          updatedDates.push(date);
-          pruneQuotes(state.quotes, date, dates);
-        }
+      if (result !== 'failed' && updateQuote(state.quotes, date, merged)) {
+        updatedDates.push(date);
+        pruneQuotes(state.quotes, date, dates);
       }
-      return commit(updatedDates.length ? state : null, recordQuoteAttempt(lease, result, time), updatedDates);
+      const released = recordQuoteAttempt(lease, result, time);
+      const response = await commit(updatedDates.length ? state : null, released, updatedDates);
+      if (inFlight?.date === date) {
+        inFlight.attempts.push({ lease, scraped, time });
+      }
+      return response;
     });
   }
 
@@ -221,19 +259,24 @@ export function createQuoteService({
     }
   }
 
-  async function syncDate(date) {
+  async function syncDate(request) {
+    const { date } = request;
     const { qotd_url: url } = await syncStorage.get('qotd_url');
     const skipped = { ok: true, updatedDates: [] };
     if (!validateUrlSetting(url)) {
       return skipped;
     }
     const { state } = await serialize(readQuoteState);
+    const retry = state.remoteRetry;
     if (state.remoteVerifiedDate === date ||
-        (state.remoteRetry?.date === date && now() < state.remoteRetry.nextRetryAt)) {
+        (retry?.date === date && now() < retry.nextRetryAt && !(request.reconnect && retry.retryLevel > 0))) {
       return skipped;
     }
 
     const remote = await fetchRemote(url);
+    if (!remote && inFlight === request) {
+      inFlight = null;
+    }
     return serialize(async () => {
       const { state, lease } = await readQuoteState();
       const dates = remote ? await readDates() : [];
@@ -250,9 +293,10 @@ export function createQuoteService({
 
       const recent = recentDates(date);
       const updatedDates = [];
-      let released;
+      let updatedLease;
+      let repairCaption = false;
       for (const day of new Set([...recent, ...dates])) {
-        const quote = normalizeQuote(remote[day]);
+        let quote = normalizeQuote(remote[day]);
         const cached = normalizeQuote(state.quotes[day]);
         if (day > date || !quote || (!quote.source && (day === date || cached?.source))) {
           continue;
@@ -265,11 +309,24 @@ export function createQuoteService({
             state.remotePartialDate = date;
           }
         }
-        if (!quote.caption && sameIdentity(cached, quote)) {
-          quote.caption = cached.caption;
-        }
-        if (day === date && quote.caption && lease?.date === date) {
-          released = recordQuoteAttempt(lease, 'complete', now());
+        if (day === date && !quote.caption && request.attempts.length) {
+          ({ quote, lease: updatedLease } = reconcileAttempts(quote, request.attempts, lease));
+          const reconnectAt = request.deniedReconnectAt;
+          if (!quote.caption && reconnectAt) {
+            const retry = updatedLease.retries[date];
+            if (canBypassWithReconnect(retry, reconnectAt, reconnectAt)) {
+              retry.nextRetryAt = reconnectAt;
+              updatedLease.retries[date] = recordReconnectBypass(retry, reconnectAt);
+            }
+            repairCaption = isRetryEligible(retry, now());
+          }
+        } else {
+          quote = mergeCaption(quote, cached);
+          if (day === date && quote.caption && lease?.date === date) {
+            updatedLease = recordQuoteAttempt(lease, 'complete', now());
+          } else if (day === date && !quote.caption && cached?.source && cached.caption) {
+            repairCaption = true;
+          }
         }
         if (updateQuote(state.quotes, day, quote)) {
           updatedDates.push(day);
@@ -281,20 +338,23 @@ export function createQuoteService({
         state.remoteRetry = { date, retryLevel: 0, nextRetryAt: now() + 30 * 60_000 };
       }
       pruneQuotes(state.quotes, date, dates);
-      return commit(state, released, updatedDates.filter(day => state.quotes[day]));
+      const response = await commit(state, updatedLease, updatedDates.filter(day => state.quotes[day]));
+      return repairCaption ? { ...response, repairCaption } : response;
     });
   }
 
-  let inFlight;
-  function syncRemote() {
+  function syncRemote({ reconnect = false } = {}) {
     const date = getTargetDate();
     if (inFlight?.date !== date) {
-      const task = syncDate(date).finally(() => {
-        if (inFlight?.task === task) {
+      const request = { date, reconnect, attempts: [] };
+      request.task = syncDate(request).finally(() => {
+        if (inFlight === request) {
           inFlight = null;
         }
       });
-      inFlight = { date, task };
+      inFlight = request;
+    } else if (reconnect) {
+      inFlight.reconnect = true;
     }
     return inFlight.task;
   }

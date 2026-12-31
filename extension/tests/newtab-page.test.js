@@ -637,12 +637,12 @@ describe('new tab page scripts', () => {
     assert.ok(!types.includes('syncQuotesForImages'));
   });
 
-  it('does not request the quote lease again after the refresh when the first request was granted', async () => {
+  it('uses a granted lease without waiting for the feed or requesting another lease after refresh', async () => {
     const page = await openNewTab({
       local: { [CATALOG_KEY]: catalog() },
       quotes: message => (message.type === 'requestQuoteLease'
         ? { granted: true, date: TARGET, token: 'lease-token', scrape: true }
-        : { ok: true, updatedDates: [] })
+        : message.type === 'syncRemoteQuotes' ? new Promise(() => {}) : { ok: true, updatedDates: [] })
     });
 
     await page.settled(() => page.messages.some(message => message.type === 'syncQuotesForImages'));

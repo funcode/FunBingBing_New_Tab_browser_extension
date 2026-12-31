@@ -393,8 +393,12 @@ async function scrapeQuoteOfTheDay() {
 
 async function syncQuotes({ reconnect = false } = {}) {
 	const leaseRequest = chrome.runtime.sendMessage({ type: 'requestQuoteLease', reconnect });
-	chrome.runtime.sendMessage({ type: 'syncRemoteQuotes' }).catch((err) => console.error('Remote quote sync failed:', err));
-	const lease = await leaseRequest;
+	const remote = chrome.runtime.sendMessage({ type: 'syncRemoteQuotes', reconnect })
+		.catch((err) => console.error('Remote quote sync failed:', err));
+	let lease = await leaseRequest;
+	if (lease?.granted === false && (await remote)?.repairCaption === true) {
+		lease = await chrome.runtime.sendMessage({ type: 'requestQuoteLease' });
+	}
 	if (!lease?.granted) return;
 	const quote = await scrapeQuoteOfTheDay();
 	await chrome.runtime.sendMessage({ type: 'syncQuotesForImages', date: lease.date, token: lease.token, quote });
