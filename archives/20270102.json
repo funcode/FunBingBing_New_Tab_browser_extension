@@ -1,0 +1,46 @@
+{
+  "caption": "勃朗峰山群与谢泽里湖群，夏慕尼，法国",
+  "title": "倒映在谢泽里湖群中的勃朗峰山群，夏慕尼，上萨瓦省，法国",
+  "description": "谢泽里湖群宛如一面天然的镜子，倒映着法国夏慕尼上方勃朗峰山群的嶙峋山峰。这个山群属于阿尔卑斯山脉，跨越法国、意大利和瑞士三国，因最高峰勃朗峰而得名；勃朗峰海拔约15770英尺。乘缆车或沿步道徒步，游客都能以不同方式欣赏这里的美景，也可以从谢泽里湖群所在的高处远眺。天气晴朗、无风时，群峰的轮廓在湖面上化作闪闪发亮的倒影，正如今天图片所示。",
+  "copyright": "© Roberto Moiola/Getty Images",
+  "date": "2027 1月 2",
+  "clickUrl": "/search?q=%e6%b3%95%e5%9b%bd%e5%8b%83%e6%9c%97%e5%b3%b0%e5%b1%b1%e7%be%a4&form=hpcapt&filters=HpDate:\"20270101_1600\"",
+  "imageUrls": {
+    "landscape": {
+      "highDef": "/th?id=OHR.BlancMassif_ZH-CN6091760978_1920x1080.jpg",
+      "ultraHighDef": "/th?id=OHR.BlancMassif_ZH-CN6091760978_UHD.jpg",
+      "wallpaper": "/th?id=OHR.BlancMassif_ZH-CN6091760978_1920x1200.jpg"
+    },
+    "portrait": {
+      "highDef": "/th?id=OHR.BlancMassif_ZH-CN6091760978_768x1366.jpg",
+      "ultraHighDef": "/th?id=OHR.BlancMassif_ZH-CN6091760978_1080x1920.jpg",
+      "wallpaper": "/th?id=OHR.BlancMassif_ZH-CN6091760978_1080x1920_logo.jpg"
+    }
+  },
+  "descriptionPara2": "",
+  "descriptionPara3": "",
+  "isoDate": "20270102",
+  "headline": "群峰挺立，湖光映照",
+  "quickFact": "1786年8月8日，两位登山者一同登顶勃朗峰，这是有记录以来的首次登顶。",
+  "triviaId": "HPQuiz_20270102_BlancMassif",
+  "triviaData": {
+    "question": "白朗山脉位于哪个山系？",
+    "options": [
+      {
+        "text": "比利牛斯山",
+        "url": "/search?q=%E9%98%BF%E5%B0%94%E5%8D%91%E6%96%AF%E5%B1%B1&filters=mgzv3configlist%3A%22BingQA_Quiz_layout%22+IsConversation%3A%22True%22+btrequestsource%3A%22homepage%22+WQOskey%3A%22HPQuiz_20270102_BlancMassif%22+WQId%3A%221%22+WQQI%3A%220%22+WQCI%3A%220%22+UserChoices%3A%220%22+ShowTimesTaskPaneTrigger%3A%22false%22+WQSCORE%3A%220%22&FORM=HPQUIZ",
+        "bullet": "A"
+      },
+      {
+        "text": "阿尔卑斯山",
+        "url": "/search?q=%E9%98%BF%E5%B0%94%E5%8D%91%E6%96%AF%E5%B1%B1&filters=mgzv3configlist%3A%22BingQA_Quiz_layout%22+IsConversation%3A%22True%22+btrequestsource%3A%22homepage%22+WQOskey%3A%22HPQuiz_20270102_BlancMassif%22+WQId%3A%221%22+WQQI%3A%220%22+WQCI%3A%221%22+UserChoices%3A%221%22+ShowTimesTaskPaneTrigger%3A%22false%22+WQSCORE%3A%221%22&FORM=HPQUIZ",
+        "bullet": "B"
+      },
+      {
+        "text": "喀尔巴阡山脉",
+        "url": "/search?q=%E9%98%BF%E5%B0%94%E5%8D%91%E6%96%AF%E5%B1%B1&filters=mgzv3configlist%3A%22BingQA_Quiz_layout%22+IsConversation%3A%22True%22+btrequestsource%3A%22homepage%22+WQOskey%3A%22HPQuiz_20270102_BlancMassif%22+WQId%3A%221%22+WQQI%3A%220%22+WQCI%3A%222%22+UserChoices%3A%222%22+ShowTimesTaskPaneTrigger%3A%22false%22+WQSCORE%3A%220%22&FORM=HPQUIZ",
+        "bullet": "C"
+      }
+    ]
+  }
+}
